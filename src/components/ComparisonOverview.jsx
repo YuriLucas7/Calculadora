@@ -1,4 +1,5 @@
 import { formatMoney, formatPercent } from "../utils/money";
+import MarketplaceLogo from "./MarketplaceLogo";
 
 export default function ComparisonOverview({
   computed,
@@ -25,12 +26,11 @@ export default function ComparisonOverview({
               onClick={() => onSelect(id)}
               key={id}
             >
-              <span
+              <MarketplaceLogo
+                channelId={id}
+                marketplace={item}
                 className="mini-logo"
-                style={{ background: item.color, color: item.textColor }}
-              >
-                {item.short}
-              </span>
+              />
               <span className="overview-name">{item.name}</span>
               <span
                 className={`overview-profit ${result.complete && result.profit >= 0 ? "good" : result.complete ? "bad" : "pending"}`}

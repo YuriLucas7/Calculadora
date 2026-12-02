@@ -50,43 +50,24 @@ export default function ChannelConfig({
       </summary>
       <div className="config-body">
         {channelId === "mercadoLivre" && (
-          <>
-            <Row>
-              <label className="form-field">
-                <span className="form-label">Tipo de anúncio</span>
-                <select
-                  className="form-select"
-                  value={values.listingType || "classico"}
-                  onChange={set("listingType")}
-                >
-                  <option value="classico">Clássico</option>
-                  <option value="premium">Premium</option>
-                </select>
-              </label>
-              <FormField
-                label="Categoria"
-                placeholder="Ex.: Casa e decoração"
-                value={values.category || ""}
-                onChange={set("category")}
-              />
-              <FormField
-                label="Modalidade logística"
-                placeholder="Frete por conta do comprador"
-                value={values.logisticsMode || "Frete por conta do comprador"}
-                onChange={set("logisticsMode")}
-              />
-              <FormField
-                label="Rebates / créditos"
-                type="number"
-                min="0"
-                step="0.01"
-                suffix="R$"
-                value={values.rebate}
-                onChange={set("rebate")}
-                hint="Devoluções de tarifa que entram como crédito."
-              />
-            </Row>
-          </>
+          <Row>
+            <FormField
+              label="Categoria"
+              placeholder="Ex.: Casa e decoração"
+              value={values.category || ""}
+              onChange={set("category")}
+            />
+            <FormField
+              label="Rebates / créditos"
+              type="number"
+              min="0"
+              step="0.01"
+              suffix="R$"
+              value={values.rebate}
+              onChange={set("rebate")}
+              hint="Devoluções de tarifa que entram como crédito."
+            />
+          </Row>
         )}
         {channelId === "shein" && (
           <label className="form-field category-select">
@@ -319,32 +300,34 @@ export default function ChannelConfig({
             onChange={set("outsideCosts")}
           />
         </Row>
-        <div className="shipping-toggle">
-          <label className="form-check form-switch">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              checked={values.freeShipping}
-              onChange={set("freeShipping")}
-            />
-            <span className="form-check-label">
-              {values.freeShipping
-                ? "Frete grátis ao comprador"
-                : "Frete por conta do comprador"}
-            </span>
-          </label>
-          {values.freeShipping && (
-            <FormField
-              label="Parcela real paga pela loja"
-              type="number"
-              min="0"
-              step="0.01"
-              suffix="R$"
-              value={values.sellerShippingCost}
-              onChange={set("sellerShippingCost")}
-            />
-          )}
-        </div>
+        {channelId !== "mercadoLivre" && (
+          <div className="shipping-toggle">
+            <label className="form-check form-switch">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                checked={values.freeShipping}
+                onChange={set("freeShipping")}
+              />
+              <span className="form-check-label">
+                {values.freeShipping
+                  ? "Frete grátis ao comprador"
+                  : "Frete por conta do comprador"}
+              </span>
+            </label>
+            {values.freeShipping && (
+              <FormField
+                label="Parcela real paga pela loja"
+                type="number"
+                min="0"
+                step="0.01"
+                suffix="R$"
+                value={values.sellerShippingCost}
+                onChange={set("sellerShippingCost")}
+              />
+            )}
+          </div>
+        )}
         <p className="config-note">
           <i className="bi bi-info-circle" /> {marketplace.note}
         </p>

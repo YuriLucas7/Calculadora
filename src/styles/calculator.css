@@ -324,6 +324,24 @@
   font-size: 0.65rem;
   font-weight: 900;
 }
+.marketplace-logo svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.marketplace-logo-mercadoLivre {
+  font-family: "Segoe UI Emoji", sans-serif;
+}
+.mercado-livre-mark {
+  width: 1.45rem !important;
+  color: #2d3277;
+}
+.shein-mark {
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1;
+}
 .channel-tabs strong {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -369,6 +387,77 @@
 .zero-rate-alert {
   color: #46546a;
   background: #eef4ff;
+}
+.ml-quick-controls {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  background: #fffbe6;
+  border: 1px solid #f1df72;
+  border-radius: 0.85rem;
+}
+.ml-quick-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.ml-quick-heading > span {
+  color: #544a14;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.ml-quick-heading i {
+  color: #a98700;
+}
+.ml-quick-heading small {
+  color: #82773d;
+  font-size: 0.75rem;
+}
+.ml-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.ml-toggle-item {
+  min-width: 0;
+  min-height: 3.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #eee3a1;
+  border-radius: 0.7rem;
+  cursor: pointer;
+}
+.ml-toggle-copy {
+  min-width: 0;
+  display: grid;
+  gap: 0.08rem;
+}
+.ml-toggle-copy small {
+  color: #746c43;
+  font-size: 0.75rem;
+}
+.ml-toggle-copy strong {
+  color: #342f17;
+  font-size: 0.88rem;
+}
+.ml-toggle-item .form-check-input {
+  width: 2.45rem;
+  height: 1.3rem;
+  margin: 0;
+  cursor: pointer;
+}
+.ml-toggle-item .form-check-input:checked {
+  background-color: #6f50cf;
+  border-color: #6f50cf;
+}
+.ml-freight-cost {
+  max-width: 22rem;
+  margin-top: 0.65rem;
 }
 .missing-alert {
   color: #825018;
@@ -886,6 +975,13 @@
   .channel-tabs strong {
     display: none;
   }
+  .ml-quick-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .ml-toggle-grid {
+    grid-template-columns: 1fr;
+  }
   .result-content {
     padding: 1rem;
   }
@@ -1016,6 +1112,22 @@
 [data-bs-theme="dark"] .zero-rate-alert {
   color: #b8c8e5;
   background: #19263a;
+}
+[data-bs-theme="dark"] .ml-quick-controls {
+  background: #292613;
+  border-color: #5d5420;
+}
+[data-bs-theme="dark"] .ml-quick-heading > span,
+[data-bs-theme="dark"] .ml-toggle-copy strong {
+  color: #fff3a3;
+}
+[data-bs-theme="dark"] .ml-quick-heading small,
+[data-bs-theme="dark"] .ml-toggle-copy small {
+  color: #c4b970;
+}
+[data-bs-theme="dark"] .ml-toggle-item {
+  background: #1d1d16;
+  border-color: #4a4522;
 }
 [data-bs-theme="dark"] .cliff-alert {
   color: #ff9bab;

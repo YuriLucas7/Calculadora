@@ -1,5 +1,7 @@
 import ChannelConfig from "./ChannelConfig";
 import DiagnosticsPanel from "./DiagnosticsPanel";
+import MarketplaceLogo from "./MarketplaceLogo";
+import MercadoLivreQuickControls from "./MercadoLivreQuickControls";
 import PriceSimulator from "./PriceSimulator";
 import { formatMoney, formatPercent } from "../utils/money";
 
@@ -57,9 +59,7 @@ export default function FocusResult({
             className={channelId === id ? "active" : ""}
             onClick={() => onSelectChannel(id)}
           >
-            <span style={{ background: item.color, color: item.textColor }}>
-              {item.short}
-            </span>
+            <MarketplaceLogo channelId={id} marketplace={item} />
             <strong>{item.name}</strong>
           </button>
         ))}
@@ -104,6 +104,10 @@ export default function FocusResult({
               confirmar o resultado.
             </span>
           </div>
+        )}
+
+        {channelId === "mercadoLivre" && (
+          <MercadoLivreQuickControls values={values} onChange={onChange} />
         )}
 
         <div className={`hero-result ${status}`}>
