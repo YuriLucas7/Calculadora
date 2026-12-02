@@ -52,6 +52,45 @@ test("TikTok avalia corretamente R$ 49,99 e R$ 50,00", () => {
   assert.equal(at.marketplaceFees[1][1], 600);
 });
 
+test("TikTok ativa por padrão a taxa de envio de 6% com teto de R$ 50", () => {
+  const enabled = calculatePricing(
+    "tiktok",
+    common,
+    {
+      ...base,
+      shippingProgramEnabled: true,
+      shippingProgram: 6,
+      shippingProgramCap: 50,
+    },
+    10000,
+  );
+  const disabled = calculatePricing(
+    "tiktok",
+    common,
+    {
+      ...base,
+      shippingProgramEnabled: false,
+      shippingProgram: 6,
+      shippingProgramCap: 50,
+    },
+    10000,
+  );
+  const capped = calculatePricing(
+    "tiktok",
+    common,
+    {
+      ...base,
+      shippingProgramEnabled: true,
+      shippingProgram: 6,
+      shippingProgramCap: 50,
+    },
+    100000,
+  );
+  assert.equal(enabled.effectiveShippingProgram, 600);
+  assert.equal(disabled.effectiveShippingProgram, 0);
+  assert.equal(capped.effectiveShippingProgram, 5000);
+});
+
 test("cupom da loja reduz receita e cupom da plataforma não reduz repasse", () => {
   const seller = calculatePricing(
     "shein",

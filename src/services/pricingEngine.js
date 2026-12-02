@@ -84,7 +84,11 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   const mandatoryFreeShipping = channelId === "mercadoLivre" && price >= 7900;
   const freeShippingActive =
     Boolean(config.freeShipping) || mandatoryFreeShipping;
-  const shippingProgramRaw = pct(revenue, config.shippingProgram);
+  const shippingProgramEnabled =
+    channelId !== "tiktok" || config.shippingProgramEnabled !== false;
+  const shippingProgramRaw = shippingProgramEnabled
+    ? pct(revenue, config.shippingProgram)
+    : 0;
   const shippingProgram = config.shippingProgramCap
     ? Math.min(shippingProgramRaw, toCents(config.shippingProgramCap))
     : shippingProgramRaw;
@@ -142,6 +146,8 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     band: rule.band,
     effectiveCommission: rule.commission,
     effectiveFixedFee: rule.fixedFee,
+    shippingProgramEnabled,
+    effectiveShippingProgram: shippingProgram,
     mandatoryFreeShipping,
     freeShippingActive,
     missing,

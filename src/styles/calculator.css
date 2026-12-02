@@ -465,6 +465,56 @@
   max-width: 22rem;
   margin-top: 0.65rem;
 }
+.tiktok-quick-controls {
+  margin-top: 0.85rem;
+  padding: 0.55rem;
+  background: #f5f5f7;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+}
+.tiktok-toggle-item {
+  min-height: 3.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.65rem;
+  cursor: pointer;
+}
+.tiktok-toggle-icon {
+  width: 2.15rem;
+  height: 2.15rem;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: #4d5666;
+  background: #fff;
+  border-radius: 50%;
+}
+.tiktok-toggle-copy {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 0.12rem;
+}
+.tiktok-toggle-copy small {
+  color: #697386;
+  font-size: 0.75rem;
+}
+.tiktok-toggle-copy strong {
+  color: #222a37;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.tiktok-toggle-item .form-check-input {
+  width: 2.45rem;
+  height: 1.3rem;
+  margin: 0;
+  cursor: pointer;
+}
+.tiktok-toggle-item .form-check-input:checked {
+  background-color: #fe2c55;
+  border-color: #fe2c55;
+}
 .missing-alert {
   color: #825018;
   background: #fff5de;
@@ -1135,6 +1185,20 @@
 [data-bs-theme="dark"] .ml-toggle-item {
   background: #1d1d16;
   border-color: #4a4522;
+}
+[data-bs-theme="dark"] .tiktok-quick-controls {
+  background: #141519;
+  border-color: #30343d;
+}
+[data-bs-theme="dark"] .tiktok-toggle-icon {
+  color: #f4f5f7;
+  background: #26282e;
+}
+[data-bs-theme="dark"] .tiktok-toggle-copy small {
+  color: #9ca5b4;
+}
+[data-bs-theme="dark"] .tiktok-toggle-copy strong {
+  color: #f5f6f8;
 }
 [data-bs-theme="dark"] .cliff-alert {
   color: #ff9bab;

@@ -46,7 +46,8 @@ Descontos financiados pela plataforma são apresentados como informação, mas n
 
 - Abaixo de R$ 50,00: comissão de 10% e tarifa fixa de R$ 4,00.
 - A partir de R$ 50,00: comissão de 6% e tarifa fixa de R$ 6,00.
-- Programas de envio e outras cobranças permanecem configuráveis.
+- O Programa da Taxa de Envio começa ativo em 6%, limitado a R$ 50,00 por produto.
+- O programa pode ser desligado sem apagar a taxa e o teto configurados.
 
 ### SHEIN
 

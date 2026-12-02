@@ -21,8 +21,14 @@ export const MARKETPLACES = {
     color: "#161823",
     textColor: "#fff",
     verified: true,
-    defaults: { commission: 10, fixedFee: 4, shippingProgram: 0 },
-    note: "Regra por faixa aplicada automaticamente; programa de envio é opcional.",
+    defaults: {
+      commission: 10,
+      fixedFee: 4,
+      shippingProgramEnabled: true,
+      shippingProgram: 6,
+      shippingProgramCap: 50,
+    },
+    note: "Regra por faixa aplicada automaticamente; o Programa da Taxa de Envio começa ativo em 6%, limitado a R$ 50,00.",
   },
   shein: {
     name: "SHEIN",

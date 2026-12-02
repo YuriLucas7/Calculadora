@@ -13,7 +13,9 @@ function read(key, fallback) {
 
 function normalizeData(initialState, candidate) {
   if (!candidate?.common || !candidate?.channels) return initialState;
-  const needsMercadoLivreRateMigration = candidate.rulesVersion !== 2;
+  const rulesVersion = Number(candidate.rulesVersion) || 0;
+  const needsMercadoLivreRateMigration = rulesVersion < 2;
+  const needsTikTokShippingMigration = rulesVersion < 3;
   return {
     ...initialState,
     ...candidate,
@@ -25,6 +27,11 @@ function normalizeData(initialState, candidate) {
         if (id === "mercadoLivre" && needsMercadoLivreRateMigration) {
           merged.commission = defaults.commission;
           merged.premiumCommissionExtra = defaults.premiumCommissionExtra;
+        }
+        if (id === "tiktok" && needsTikTokShippingMigration) {
+          merged.shippingProgramEnabled = true;
+          merged.shippingProgram = defaults.shippingProgram;
+          merged.shippingProgramCap = defaults.shippingProgramCap;
         }
         if (merged.commission === "" || merged.commission == null)
           merged.commission = defaults.commission ?? 0;

@@ -23,7 +23,7 @@ const emptyChannel = (defaults) => ({
   sellerDiscountValue: 0,
   platformDiscountPct: 0,
   platformDiscountValue: 0,
-  shippingProgramCap: "",
+  shippingProgramCap: defaults.shippingProgramCap ?? "",
   affiliate: 0,
   campaign: 0,
   anticipation: 0,
@@ -37,7 +37,7 @@ const emptyChannel = (defaults) => ({
 });
 
 const INITIAL_STATE = {
-  rulesVersion: 2,
+  rulesVersion: 3,
   common: {
     product: "",
     price: "",

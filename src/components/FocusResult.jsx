@@ -2,6 +2,7 @@ import ChannelConfig from "./ChannelConfig";
 import DiagnosticsPanel from "./DiagnosticsPanel";
 import MarketplaceLogo from "./MarketplaceLogo";
 import MercadoLivreQuickControls from "./MercadoLivreQuickControls";
+import TikTokShippingQuickControl from "./TikTokShippingQuickControl";
 import PriceSimulator from "./PriceSimulator";
 import { formatMoney, formatPercent } from "../utils/money";
 
@@ -108,6 +109,14 @@ export default function FocusResult({
 
         {channelId === "mercadoLivre" && (
           <MercadoLivreQuickControls
+            values={values}
+            result={result}
+            onChange={onChange}
+          />
+        )}
+
+        {channelId === "tiktok" && (
+          <TikTokShippingQuickControl
             values={values}
             result={result}
             onChange={onChange}
