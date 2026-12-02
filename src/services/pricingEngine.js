@@ -81,6 +81,8 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   if (hasShopeeBands && !rule.matched)
     missing.push("faixa Shopee aplicável ao preço");
   const commission = pct(revenue, rule.commission);
+  const affiliateBase =
+    channelId === "shopee" ? Math.max(0, revenue - platformDiscount) : revenue;
   const mandatoryFreeShipping = channelId === "mercadoLivre" && price >= 7900;
   const freeShippingActive =
     Boolean(config.freeShipping) || mandatoryFreeShipping;
@@ -96,7 +98,10 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     ["Comissão", commission],
     ["Tarifa fixa", rule.fixedFee],
     ["Programa de envio", shippingProgram],
-    ["Afiliado", pct(revenue, config.affiliate)],
+    [
+      channelId === "shopee" ? "Afiliado (valor líquido)" : "Afiliado",
+      pct(affiliateBase, config.affiliate),
+    ],
     ["Campanha/publicidade", pct(revenue, config.campaign)],
     ["Antecipação", pct(revenue, config.anticipation)],
     ["Logística/armazenagem", toCents(config.logisticsFee)],
@@ -135,6 +140,7 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     revenue,
     sellerDiscount,
     platformDiscount,
+    affiliateBase,
     marketplaceFees,
     marketplaceTotal,
     marketplaceCredits,

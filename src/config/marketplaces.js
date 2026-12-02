@@ -46,7 +46,7 @@ export const MARKETPLACES = {
     textColor: "#fff",
     verified: false,
     defaults: { commission: 0, fixedFee: 0, shippingProgram: 0 },
-    note: "Começa com taxas 0 para permitir a comparação. Ajuste conforme a Central do Vendedor da sua conta CNPJ.",
+    note: "Começa com taxas 0 para permitir a comparação. Ajuste conforme sua conta; a comissão extra de afiliado usa o valor líquido após descontos e cupons.",
   },
 };
 
@@ -84,7 +84,16 @@ export const SOURCE_LINKS = [
     marketplace: "Shopee",
     title: "Termos de Serviço — tarifas aplicáveis",
     url: "https://help.shopee.com.br/portal/4/article/77113-Termos-de-Servi%C3%A7o-da-Shopee",
-    effective: "consultado em 01/12/2026",
-    detail: "Base pública confirmada; tabela CNPJ deve ser conferida na conta.",
+    effective: "consultado em 02/12/2026",
+    detail:
+      "A tarifa principal exclui frete e cupons da loja; taxas variam por conta e forma de pagamento.",
+  },
+  {
+    marketplace: "Shopee",
+    title: "Programa de Marketing do Vendedor — comissão extra",
+    url: "https://help.shopee.com.br/portal/4/article/76443-Programa-de-Afiliados-da-Shopee---Termos-e-Condi%C3%A7%C3%B5es",
+    effective: "consultado em 02/12/2026",
+    detail:
+      "A comissão extra de afiliado usa o valor líquido após descontos, frete, cupons, Moedas Shopee e outros incentivos ao comprador.",
   },
 ];

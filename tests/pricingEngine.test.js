@@ -107,6 +107,41 @@ test("cupom da loja reduz receita e cupom da plataforma não reduz repasse", () 
   assert.equal(platform.platformDiscount, 1000);
 });
 
+test("SHEIN cobra comissão sobre o preço final após desconto da loja", () => {
+  const result = calculatePricing(
+    "shein",
+    { ...common, price: 100 },
+    {
+      ...base,
+      commission: 20,
+      sellerDiscountValue: 10,
+      platformDiscountValue: 5,
+    },
+  );
+  assert.equal(result.revenue, 9000);
+  assert.equal(result.marketplaceFees[0][1], 1800);
+  assert.equal(result.platformDiscount, 500);
+});
+
+test("Shopee calcula afiliado sobre o líquido de descontos e cupons", () => {
+  const result = calculatePricing(
+    "shopee",
+    { ...common, price: 100 },
+    {
+      ...base,
+      commission: 12,
+      affiliate: 10,
+      sellerDiscountValue: 10,
+      platformDiscountPct: 5,
+    },
+  );
+  assert.equal(result.revenue, 9000);
+  assert.equal(result.platformDiscount, 500);
+  assert.equal(result.affiliateBase, 8500);
+  assert.equal(result.marketplaceFees[0][1], 1080);
+  assert.equal(result.marketplaceFees[3][1], 850);
+});
+
 test("Mercado Livre considera frete zero e coparticipação", () => {
   const zero = calculatePricing(
     "mercadoLivre",

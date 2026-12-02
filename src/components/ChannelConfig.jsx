@@ -233,10 +233,28 @@ export default function ChannelConfig({
             type="number"
             min="0"
             step="0.01"
+            suffix="%"
+            value={values.platformDiscountPct}
+            onChange={set("platformDiscountPct")}
+            hint={
+              channelId === "shopee"
+                ? "Reduz a base da comissão extra de afiliado."
+                : "Informativo: não reduz seu repasse."
+            }
+          />
+          <FormField
+            label="Desconto da plataforma"
+            type="number"
+            min="0"
+            step="0.01"
             suffix="R$"
             value={values.platformDiscountValue}
             onChange={set("platformDiscountValue")}
-            hint="Informativo: não reduz seu repasse."
+            hint={
+              channelId === "shopee"
+                ? "Reduz a base da comissão extra de afiliado."
+                : "Informativo: não reduz seu repasse."
+            }
           />
         </Row>
         <div className="subsection-label">

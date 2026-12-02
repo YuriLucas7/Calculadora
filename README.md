@@ -53,12 +53,15 @@ Descontos financiados pela plataforma são apresentados como informação, mas n
 
 - Vestuário feminino: comissão inicial de 20%.
 - Outras categorias: comissão inicial de 18%.
+- A comissão é calculada sobre o preço final após descontos e cupons financiados pela loja.
 - Custos adicionais podem ser informados manualmente.
 
 ### Shopee
 
 - Comissão e tarifa fixa começam em zero.
 - É possível cadastrar faixas de preço com percentuais e tarifas diferentes.
+- A tarifa principal usa o valor dos produtos após cupons financiados pela loja, sem incluir o frete pago pelo comprador.
+- A comissão extra de afiliado usa o valor líquido após descontos, cupons e incentivos informados.
 - Se nenhuma taxa for informada, a aplicação calcula normalmente e avisa que está utilizando zero.
 
 As regras configuradas na conta do vendedor devem prevalecer sobre os valores iniciais da aplicação.
