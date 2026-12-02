@@ -5,8 +5,14 @@ export const MARKETPLACES = {
     color: "#ffe600",
     textColor: "#202020",
     verified: false,
-    defaults: { commission: "", fixedFee: "", shippingProgram: 0 },
-    note: "Informe a tarifa do simulador para sua categoria, anúncio e logística.",
+    defaults: {
+      commission: 0,
+      fixedFee: 0,
+      shippingProgram: 0,
+      listingType: "classico",
+      logisticsMode: "Frete por conta do comprador",
+    },
+    note: "Começa em anúncio Clássico, frete por conta do comprador e taxas 0. Ajuste conforme o simulador do anúncio.",
   },
   tiktok: {
     name: "TikTok Shop",
@@ -32,8 +38,8 @@ export const MARKETPLACES = {
     color: "#ee4d2d",
     textColor: "#fff",
     verified: false,
-    defaults: { commission: "", fixedFee: "", shippingProgram: 0 },
-    note: "Preencha as regras exibidas na Central do Vendedor da sua conta CNPJ.",
+    defaults: { commission: 0, fixedFee: 0, shippingProgram: 0 },
+    note: "Começa com taxas 0 para permitir a comparação. Ajuste conforme a Central do Vendedor da sua conta CNPJ.",
   },
 };
 

@@ -51,19 +51,6 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     missing.push("custo do produto");
   if (!price) missing.push("preço anunciado");
   const hasShopeeBands = channelId === "shopee" && config.bands?.length > 0;
-  if (
-    channelId !== "tiktok" &&
-    !hasShopeeBands &&
-    !config.commission &&
-    config.commission !== 0
-  )
-    missing.push("comissão");
-  if (
-    ["mercadoLivre", "shopee"].includes(channelId) &&
-    !hasShopeeBands &&
-    config.fixedFee === ""
-  )
-    missing.push("tarifa fixa (use 0 se não houver)");
 
   const sellerDiscount = discountValue(
     price,
@@ -136,6 +123,8 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     profit,
     margin,
     band: rule.band,
+    effectiveCommission: rule.commission,
+    effectiveFixedFee: rule.fixedFee,
     missing,
     complete: missing.length === 0,
   };

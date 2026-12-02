@@ -71,8 +71,8 @@ export default function ChannelConfig({
               />
               <FormField
                 label="Modalidade logística"
-                placeholder="Ex.: Envios Flex"
-                value={values.logisticsMode || ""}
+                placeholder="Frete por conta do comprador"
+                value={values.logisticsMode || "Frete por conta do comprador"}
                 onChange={set("logisticsMode")}
               />
               <FormField
@@ -120,7 +120,9 @@ export default function ChannelConfig({
             suffix="%"
             disabled={isTikTok}
             placeholder={isTikTok ? "Automática" : "Não informada"}
-            value={isTikTok ? "" : values.commission}
+            value={
+              isTikTok ? "" : values.commission === "" ? 0 : values.commission
+            }
             onChange={set("commission")}
             hint={
               isTikTok
@@ -325,7 +327,11 @@ export default function ChannelConfig({
               checked={values.freeShipping}
               onChange={set("freeShipping")}
             />
-            <span className="form-check-label">Frete grátis ao comprador</span>
+            <span className="form-check-label">
+              {values.freeShipping
+                ? "Frete grátis ao comprador"
+                : "Frete por conta do comprador"}
+            </span>
           </label>
           {values.freeShipping && (
             <FormField

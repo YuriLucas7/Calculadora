@@ -39,6 +39,11 @@ export default function FocusResult({
   const deductions = [...result.marketplaceFees, ...result.ownCosts].filter(
     ([, value]) => value !== 0,
   );
+  const isManualChannel = !marketplace.verified;
+  const zeroRates = [
+    result.effectiveCommission === 0 ? "comissão de 0%" : null,
+    result.effectiveFixedFee === 0 ? "tarifa fixa de R$ 0,00" : null,
+  ].filter(Boolean);
 
   return (
     <section className="result-panel" aria-labelledby="result-title">
@@ -72,9 +77,24 @@ export default function FocusResult({
             <i
               className={`bi ${marketplace.verified ? "bi-patch-check-fill" : "bi-pencil-square"}`}
             />
-            {marketplace.verified ? "Regra verificada" : "Preencha as taxas"}
+            {marketplace.verified
+              ? "Regra verificada"
+              : result.effectiveCommission === 0 &&
+                  result.effectiveFixedFee === 0
+                ? "Taxas atuais: zero"
+                : "Taxas informadas"}
           </span>
         </header>
+
+        {isManualChannel && zeroRates.length > 0 && (
+          <div className="zero-rate-alert">
+            <i className="bi bi-info-circle" />
+            <span>
+              Cálculo ativo usando <strong>{zeroRates.join(" e ")}</strong>.
+              Ajuste nas regras do canal se sua conta cobrar esses valores.
+            </span>
+          </div>
+        )}
 
         {!result.complete && (
           <div className="missing-alert">

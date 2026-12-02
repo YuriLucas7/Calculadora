@@ -154,3 +154,15 @@ test("não confirma Shopee quando o preço cai em lacuna entre faixas", () => {
   assert.equal(result.complete, false);
   assert.ok(result.missing.includes("faixa Shopee aplicável ao preço"));
 });
+
+test("taxas manuais vazias são calculadas explicitamente como zero", () => {
+  const result = calculatePricing("mercadoLivre", common, {
+    ...base,
+    commission: "",
+    fixedFee: "",
+  });
+  assert.equal(result.complete, true);
+  assert.equal(result.effectiveCommission, 0);
+  assert.equal(result.effectiveFixedFee, 0);
+  assert.equal(result.marketplaceTotal, 0);
+});

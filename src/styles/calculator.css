@@ -356,6 +356,7 @@
   background: #fff4dc;
 }
 .missing-alert,
+.zero-rate-alert,
 .cliff-alert {
   display: flex;
   gap: 0.55rem;
@@ -364,6 +365,10 @@
   border-radius: 0.72rem;
   font-size: 0.76rem;
   line-height: 1.4;
+}
+.zero-rate-alert {
+  color: #46546a;
+  background: #eef4ff;
 }
 .missing-alert {
   color: #825018;
@@ -1007,6 +1012,10 @@
 [data-bs-theme="dark"] .missing-alert {
   color: #f0c477;
   background: #332817;
+}
+[data-bs-theme="dark"] .zero-rate-alert {
+  color: #b8c8e5;
+  background: #19263a;
 }
 [data-bs-theme="dark"] .cliff-alert {
   color: #ff9bab;

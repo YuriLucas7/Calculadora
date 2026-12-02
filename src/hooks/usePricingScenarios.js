@@ -11,8 +11,30 @@ function read(key, fallback) {
   }
 }
 
+function normalizeData(initialState, candidate) {
+  if (!candidate?.common || !candidate?.channels) return initialState;
+  return {
+    ...initialState,
+    ...candidate,
+    common: { ...initialState.common, ...candidate.common },
+    channels: Object.fromEntries(
+      Object.entries(initialState.channels).map(([id, defaults]) => {
+        const saved = candidate.channels[id] || {};
+        const merged = { ...defaults, ...saved };
+        if (merged.commission === "" || merged.commission == null)
+          merged.commission = defaults.commission ?? 0;
+        if (merged.fixedFee === "" || merged.fixedFee == null)
+          merged.fixedFee = defaults.fixedFee ?? 0;
+        return [id, merged];
+      }),
+    ),
+  };
+}
+
 export function usePricingScenarios(initialState) {
-  const [data, setData] = useState(() => read(DRAFT_KEY, initialState));
+  const [data, setData] = useState(() =>
+    normalizeData(initialState, read(DRAFT_KEY, initialState)),
+  );
   const [scenarios, setScenarios] = useState(() => read(STORAGE_KEY, []));
 
   useEffect(() => {
@@ -34,7 +56,7 @@ export function usePricingScenarios(initialState) {
 
   const loadScenario = (id) => {
     const found = scenarios.find((item) => item.id === id);
-    if (found) setData(found.data);
+    if (found) setData(normalizeData(initialState, found.data));
   };
 
   const persistScenarios = (next) => {
