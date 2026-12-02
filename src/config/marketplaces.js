@@ -1,0 +1,76 @@
+export const MARKETPLACES = {
+  mercadoLivre: {
+    name: "Mercado Livre",
+    short: "ML",
+    color: "#ffe600",
+    textColor: "#202020",
+    verified: false,
+    defaults: { commission: "", fixedFee: "", shippingProgram: 0 },
+    note: "Informe a tarifa do simulador para sua categoria, anúncio e logística.",
+  },
+  tiktok: {
+    name: "TikTok Shop",
+    short: "TT",
+    color: "#161823",
+    textColor: "#fff",
+    verified: true,
+    defaults: { commission: 10, fixedFee: 4, shippingProgram: 0 },
+    note: "Regra por faixa aplicada automaticamente; programa de envio é opcional.",
+  },
+  shein: {
+    name: "SHEIN",
+    short: "SH",
+    color: "#000000",
+    textColor: "#fff",
+    verified: true,
+    defaults: { commission: 20, fixedFee: 0, shippingProgram: 0 },
+    note: "20% em vestuário feminino; altere para 18% nas demais categorias.",
+  },
+  shopee: {
+    name: "Shopee",
+    short: "SP",
+    color: "#ee4d2d",
+    textColor: "#fff",
+    verified: false,
+    defaults: { commission: "", fixedFee: "", shippingProgram: 0 },
+    note: "Preencha as regras exibidas na Central do Vendedor da sua conta CNPJ.",
+  },
+};
+
+export const SOURCE_LINKS = [
+  {
+    marketplace: "Mercado Livre",
+    title: "Custos por vender e calculador de preços",
+    url: "https://developers.mercadolivre.com.br/pt_br/gerenciamento-de-pagamentos/comissao-por-vender",
+    effective: "estrutura consultada; atualização oficial em 03/09/2026",
+    detail: "Percentual por categoria/tipo de anúncio; custo fixo também depende da logística.",
+  },
+  {
+    marketplace: "TikTok Shop",
+    title: "Tarifa de Comissão da Plataforma",
+    url: "https://seller-br.tiktok.com/university/essay?knowledge_id=24428156307201",
+    effective: "vigente desde 15/07/2026",
+    detail: "10% + R$ 4 abaixo de R$ 50; 6% + R$ 6 a partir de R$ 50.",
+  },
+  {
+    marketplace: "TikTok Shop",
+    title: "Programa de Taxas de Envio",
+    url: "https://seller-br.tiktok.com/university/essay?knowledge_id=5665577566734097",
+    effective: "consultado em 01/12/2026",
+    detail: "6% sobre o preço antes do subsídio, limitado a R$ 50 por produto.",
+  },
+  {
+    marketplace: "SHEIN",
+    title: "Política de Comissão",
+    url: "https://m.shein.com/br/About-US-a-1420.html",
+    effective: "20% desde 22/10/2025; 18% desde 01/03/2026",
+    detail: "20% para vestuário feminino e 18% para demais categorias.",
+  },
+  {
+    marketplace: "Shopee",
+    title: "Termos de Serviço — tarifas aplicáveis",
+    url: "https://help.shopee.com.br/portal/4/article/77113-Termos-de-Servi%C3%A7o-da-Shopee",
+    effective: "consultado em 01/12/2026",
+    detail: "Base pública confirmada; tabela CNPJ deve ser conferida na conta.",
+  },
+];

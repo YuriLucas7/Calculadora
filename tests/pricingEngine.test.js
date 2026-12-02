@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculatePricing, detectPriceCliff, findMinimumPrice } from "../src/services/pricingEngine.js";
+
+const common = {
+  productCost: 10,
+  price: 24.9,
+  packaging: 1,
+  operational: 0,
+  purchaseShipping: 0,
+  taxMode: "percent",
+  tax: 0,
+  lossReserve: 0,
+};
+const base = {
+  commission: 0,
+  fixedFee: 0,
+  sellerDiscountPct: 0,
+  sellerDiscountValue: 0,
+  platformDiscountPct: 0,
+  platformDiscountValue: 0,
+  shippingProgram: 0,
+  affiliate: 0,
+  campaign: 0,
+  anticipation: 0,
+  logisticsFee: 0,
+  otherMarketplaceFee: 0,
+  freeShipping: false,
+  sellerShippingCost: 0,
+  outsideCosts: 0,
+};
+
+test("TikTok R$ 24,90 segue o cenário de referência", () => {
+  const result = calculatePricing("tiktok", common, base);
+  assert.equal(result.marketplaceFees[0][1], 249);
+  assert.equal(result.marketplaceFees[1][1], 400);
+  assert.equal(result.payout, 1841);
+  assert.equal(result.profit, 741);
+});
+
+test("TikTok avalia corretamente R$ 49,99 e R$ 50,00", () => {
+  const below = calculatePricing("tiktok", common, base, 4999);
+  const at = calculatePricing("tiktok", common, base, 5000);
+  assert.equal(below.marketplaceFees[0][1], 500);
+  assert.equal(below.marketplaceFees[1][1], 400);
+  assert.equal(at.marketplaceFees[0][1], 300);
+  assert.equal(at.marketplaceFees[1][1], 600);
+});
+
+test("cupom da loja reduz receita e cupom da plataforma não reduz repasse", () => {
+  const seller = calculatePricing("shein", { ...common, price: 100 }, { ...base, commission: 20, sellerDiscountValue: 10 });
+  const platform = calculatePricing("shein", { ...common, price: 100 }, { ...base, commission: 20, platformDiscountValue: 10 });
+  assert.equal(seller.revenue, 9000);
+  assert.equal(platform.revenue, 10000);
+  assert.equal(platform.platformDiscount, 1000);
+});
+
+test("Mercado Livre considera frete zero e coparticipação", () => {
+  const zero = calculatePricing("mercadoLivre", { ...common, price: 100 }, { ...base, commission: 12, freeShipping: true });
+  const paid = calculatePricing("mercadoLivre", { ...common, price: 100 }, { ...base, commission: 12, freeShipping: true, sellerShippingCost: 18.5 });
+  assert.equal(zero.payout - paid.payout, 1850);
+});
+
+test("Shopee respeita bordas das faixas configuradas", () => {
+  const config = { ...base, bands: [
+    { min: 0, max: 49.99, commission: 12, fixedFee: 2 },
+    { min: 50, max: "", commission: 14, fixedFee: 3 },
+  ] };
+  assert.equal(calculatePricing("shopee", common, config, 4999).band, "Faixa configurada");
+  assert.equal(calculatePricing("shopee", common, config, 4999).marketplaceFees[1][1], 200);
+  assert.equal(calculatePricing("shopee", common, config, 5000).marketplaceFees[1][1], 300);
+});
+
+test("encontra o menor preço de equilíbrio por faixa", () => {
+  const result = findMinimumPrice("tiktok", common, base, "value", 0);
+  assert.ok(result);
+  assert.ok(result.profit >= 0);
+  const previous = calculatePricing("tiktok", common, base, result.price - 1);
+  assert.ok(previous.profit < 0);
+});
+
+test("detecta queda de sobra na troca de faixa", () => {
+  const config = { ...base, bands: [
+    { min: 0, max: 49.99, commission: 5, fixedFee: 0, label: "Faixa A" },
+    { min: 50, max: "", commission: 20, fixedFee: 0, label: "Faixa B" },
+  ] };
+  assert.ok(detectPriceCliff("shopee", common, config, 4999));
+});
