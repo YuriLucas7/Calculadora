@@ -43,7 +43,8 @@ export const SOURCE_LINKS = [
     title: "Custos por vender e calculador de preços",
     url: "https://developers.mercadolivre.com.br/pt_br/gerenciamento-de-pagamentos/comissao-por-vender",
     effective: "estrutura consultada; atualização oficial em 03/09/2026",
-    detail: "Percentual por categoria/tipo de anúncio; custo fixo também depende da logística.",
+    detail:
+      "Percentual por categoria/tipo de anúncio; custo fixo também depende da logística.",
   },
   {
     marketplace: "TikTok Shop",

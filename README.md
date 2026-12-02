@@ -5,6 +5,8 @@ Aplicativo web estático para comparar Mercado Livre, TikTok Shop, SHEIN e Shope
 ## Recursos
 
 - Compara repasse, custos, lucro e margem dos quatro canais.
+- Mantém um marketplace em foco e apresenta os demais em um resumo compacto.
+- Exibe ROI, preço comercial sugerido e rebates/créditos do Mercado Livre.
 - Separa descontos no repasse de custos pagos fora do marketplace.
 - Distingue cupom financiado pela loja de cupom financiado pela plataforma.
 - Calcula preço de equilíbrio e preço mínimo para meta em reais ou margem.

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculatePricing, detectPriceCliff, findMinimumPrice } from "../src/services/pricingEngine.js";
+import {
+  calculatePricing,
+  detectPriceCliff,
+  findMinimumPrice,
+} from "../src/services/pricingEngine.js";
 
 const common = {
   productCost: 10,
@@ -48,27 +52,65 @@ test("TikTok avalia corretamente R$ 49,99 e R$ 50,00", () => {
 });
 
 test("cupom da loja reduz receita e cupom da plataforma não reduz repasse", () => {
-  const seller = calculatePricing("shein", { ...common, price: 100 }, { ...base, commission: 20, sellerDiscountValue: 10 });
-  const platform = calculatePricing("shein", { ...common, price: 100 }, { ...base, commission: 20, platformDiscountValue: 10 });
+  const seller = calculatePricing(
+    "shein",
+    { ...common, price: 100 },
+    { ...base, commission: 20, sellerDiscountValue: 10 },
+  );
+  const platform = calculatePricing(
+    "shein",
+    { ...common, price: 100 },
+    { ...base, commission: 20, platformDiscountValue: 10 },
+  );
   assert.equal(seller.revenue, 9000);
   assert.equal(platform.revenue, 10000);
   assert.equal(platform.platformDiscount, 1000);
 });
 
 test("Mercado Livre considera frete zero e coparticipação", () => {
-  const zero = calculatePricing("mercadoLivre", { ...common, price: 100 }, { ...base, commission: 12, freeShipping: true });
-  const paid = calculatePricing("mercadoLivre", { ...common, price: 100 }, { ...base, commission: 12, freeShipping: true, sellerShippingCost: 18.5 });
+  const zero = calculatePricing(
+    "mercadoLivre",
+    { ...common, price: 100 },
+    { ...base, commission: 12, freeShipping: true },
+  );
+  const paid = calculatePricing(
+    "mercadoLivre",
+    { ...common, price: 100 },
+    { ...base, commission: 12, freeShipping: true, sellerShippingCost: 18.5 },
+  );
   assert.equal(zero.payout - paid.payout, 1850);
 });
 
+test("Mercado Livre soma rebates como crédito sem duplicar tarifas", () => {
+  const result = calculatePricing(
+    "mercadoLivre",
+    { ...common, price: 100 },
+    { ...base, commission: 12, fixedFee: 0, rebate: 3.5 },
+  );
+  assert.equal(result.marketplaceCredits, 350);
+  assert.equal(result.payout, 9150);
+});
+
 test("Shopee respeita bordas das faixas configuradas", () => {
-  const config = { ...base, bands: [
-    { min: 0, max: 49.99, commission: 12, fixedFee: 2 },
-    { min: 50, max: "", commission: 14, fixedFee: 3 },
-  ] };
-  assert.equal(calculatePricing("shopee", common, config, 4999).band, "Faixa configurada");
-  assert.equal(calculatePricing("shopee", common, config, 4999).marketplaceFees[1][1], 200);
-  assert.equal(calculatePricing("shopee", common, config, 5000).marketplaceFees[1][1], 300);
+  const config = {
+    ...base,
+    bands: [
+      { min: 0, max: 49.99, commission: 12, fixedFee: 2 },
+      { min: 50, max: "", commission: 14, fixedFee: 3 },
+    ],
+  };
+  assert.equal(
+    calculatePricing("shopee", common, config, 4999).band,
+    "Faixa configurada",
+  );
+  assert.equal(
+    calculatePricing("shopee", common, config, 4999).marketplaceFees[1][1],
+    200,
+  );
+  assert.equal(
+    calculatePricing("shopee", common, config, 5000).marketplaceFees[1][1],
+    300,
+  );
 });
 
 test("encontra o menor preço de equilíbrio por faixa", () => {
@@ -80,9 +122,12 @@ test("encontra o menor preço de equilíbrio por faixa", () => {
 });
 
 test("detecta queda de sobra na troca de faixa", () => {
-  const config = { ...base, bands: [
-    { min: 0, max: 49.99, commission: 5, fixedFee: 0, label: "Faixa A" },
-    { min: 50, max: "", commission: 20, fixedFee: 0, label: "Faixa B" },
-  ] };
+  const config = {
+    ...base,
+    bands: [
+      { min: 0, max: 49.99, commission: 5, fixedFee: 0, label: "Faixa A" },
+      { min: 50, max: "", commission: 20, fixedFee: 0, label: "Faixa B" },
+    ],
+  };
   assert.ok(detectPriceCliff("shopee", common, config, 4999));
 });

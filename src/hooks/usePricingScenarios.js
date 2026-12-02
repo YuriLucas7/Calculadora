@@ -20,7 +20,12 @@ export function usePricingScenarios(initialState) {
   }, [data]);
 
   const saveScenario = (name) => {
-    const entry = { id: crypto.randomUUID(), name: name.trim() || "Cenário sem nome", savedAt: Date.now(), data };
+    const entry = {
+      id: crypto.randomUUID(),
+      name: name.trim() || "Cenário sem nome",
+      savedAt: Date.now(),
+      data,
+    };
     const next = [entry, ...scenarios].slice(0, 20);
     setScenarios(next);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
