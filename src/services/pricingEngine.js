@@ -12,8 +12,13 @@ export function resolveChannelRule(channelId, priceCents, config) {
   };
   if (channelId === "tiktok") {
     return priceCents < 5000
-      ? { commission: 10, fixedFee: 400, band: "Abaixo de R$ 50" }
-      : { commission: 6, fixedFee: 600, band: "R$ 50 ou mais" };
+      ? {
+          commission: 10,
+          fixedFee: 400,
+          band: "Abaixo de R$ 50",
+          matched: true,
+        }
+      : { commission: 6, fixedFee: 600, band: "R$ 50 ou mais", matched: true };
   }
 
   if (channelId === "shopee" && Array.isArray(config.bands)) {
@@ -28,10 +33,15 @@ export function resolveChannelRule(channelId, priceCents, config) {
         commission: Number(found.commission) || 0,
         fixedFee: toCents(found.fixedFee),
         band: found.label || "Faixa configurada",
+        matched: true,
       };
     }
   }
-  return { ...base, band: "Regra informada" };
+  return {
+    ...base,
+    band: "Regra informada",
+    matched: channelId !== "shopee" || !config.bands?.length,
+  };
 }
 
 export function calculatePricing(channelId, common, config, candidatePrice) {
@@ -67,6 +77,8 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   );
   const revenue = Math.max(0, price - sellerDiscount);
   const rule = resolveChannelRule(channelId, revenue, config);
+  if (hasShopeeBands && !rule.matched)
+    missing.push("faixa Shopee aplicável ao preço");
   const commission = pct(revenue, rule.commission);
   const shippingProgramRaw = pct(revenue, config.shippingProgram);
   const shippingProgram = config.shippingProgramCap
@@ -129,16 +141,48 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   };
 }
 
-function configuredBoundaries(channelId, config) {
+const sellerRevenueAt = (price, config) =>
+  Math.max(
+    0,
+    price -
+      discountValue(
+        price,
+        config.sellerDiscountPct,
+        config.sellerDiscountValue,
+      ),
+  );
+
+function grossBoundaryForRevenue(config, targetRevenue, hardMax) {
+  let low = 1;
+  let high = hardMax;
+  if (sellerRevenueAt(high, config) < targetRevenue) return null;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (sellerRevenueAt(middle, config) >= targetRevenue) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
+export function getPriceBoundaries(channelId, config, hardMax = 10000000) {
   const boundaries = [1];
-  if (channelId === "tiktok") boundaries.push(5000);
+  if (channelId === "tiktok") {
+    const boundary = grossBoundaryForRevenue(config, 5000, hardMax);
+    if (boundary) boundaries.push(boundary);
+  }
   if (channelId === "shopee" && Array.isArray(config.bands)) {
     config.bands.forEach((band) => {
       const min = toCents(band.min);
       const max =
         band.max === "" || band.max == null ? null : toCents(band.max);
-      if (min > 0) boundaries.push(min);
-      if (max) boundaries.push(max + 1);
+      if (min > 0) {
+        const boundary = grossBoundaryForRevenue(config, min, hardMax);
+        if (boundary) boundaries.push(boundary);
+      }
+      if (max) {
+        const boundary = grossBoundaryForRevenue(config, max + 1, hardMax);
+        if (boundary) boundaries.push(boundary);
+      }
     });
   }
   return [...new Set(boundaries)].sort((a, b) => a - b);
@@ -156,7 +200,6 @@ export function findMinimumPrice(
   targetType = "value",
   targetValue = 0,
 ) {
-  const limits = configuredBoundaries(channelId, config);
   const knownCost =
     toCents(common.productCost) +
     toCents(common.packaging) +
@@ -165,6 +208,7 @@ export function findMinimumPrice(
     toCents(config.outsideCosts);
   const current = toCents(config.priceOverride || common.price);
   const hardMax = Math.max(100000, current * 8, knownCost * 12);
+  const limits = getPriceBoundaries(channelId, config, hardMax);
   limits.push(hardMax + 1);
 
   let best = null;

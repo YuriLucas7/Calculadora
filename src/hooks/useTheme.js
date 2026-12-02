@@ -16,6 +16,9 @@ export function useTheme() {
   useEffect(() => {
     document.documentElement.dataset.bsTheme = theme;
     document.documentElement.style.colorScheme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#0f141c" : "#101828");
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 

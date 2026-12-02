@@ -37,6 +37,48 @@ export function usePricingScenarios(initialState) {
     if (found) setData(found.data);
   };
 
+  const persistScenarios = (next) => {
+    setScenarios(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  };
+
+  const deleteScenario = (id) =>
+    persistScenarios(scenarios.filter((item) => item.id !== id));
+
+  const duplicateScenario = (id) => {
+    const found = scenarios.find((item) => item.id === id);
+    if (!found) return;
+    persistScenarios(
+      [
+        {
+          ...found,
+          id: crypto.randomUUID(),
+          name: `${found.name} — cópia`,
+          savedAt: Date.now(),
+        },
+        ...scenarios,
+      ].slice(0, 20),
+    );
+  };
+
+  const renameScenario = (id, name) => {
+    if (!name?.trim()) return;
+    persistScenarios(
+      scenarios.map((item) =>
+        item.id === id ? { ...item, name: name.trim() } : item,
+      ),
+    );
+  };
+
+  const importScenarios = (entries) => {
+    const safe = Array.isArray(entries)
+      ? entries.filter((item) => item?.data && item?.name).slice(0, 20)
+      : [];
+    persistScenarios(
+      safe.map((item) => ({ ...item, id: item.id || crypto.randomUUID() })),
+    );
+  };
+
   const clearAll = () => {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(DRAFT_KEY);
@@ -44,5 +86,16 @@ export function usePricingScenarios(initialState) {
     setData(initialState);
   };
 
-  return { data, setData, scenarios, saveScenario, loadScenario, clearAll };
+  return {
+    data,
+    setData,
+    scenarios,
+    saveScenario,
+    loadScenario,
+    deleteScenario,
+    duplicateScenario,
+    renameScenario,
+    importScenarios,
+    clearAll,
+  };
 }

@@ -7,6 +7,7 @@ export default function ChannelConfig({
   marketplace,
   values,
   onChange,
+  mode,
 }) {
   const set = (field) => (event) =>
     onChange(
@@ -40,7 +41,10 @@ export default function ChannelConfig({
     );
 
   return (
-    <details className="channel-config">
+    <details
+      className="channel-config"
+      open={mode === "advanced" ? true : undefined}
+    >
       <summary>
         <i className="bi bi-sliders2" /> Ajustar regras deste canal
       </summary>
@@ -155,6 +159,7 @@ export default function ChannelConfig({
                   type="number"
                   min="0"
                   step="0.01"
+                  suffix="R$"
                   value={band.min}
                   onChange={(event) =>
                     updateBand(index, "min", event.target.value)
@@ -165,6 +170,7 @@ export default function ChannelConfig({
                   type="number"
                   min="0"
                   step="0.01"
+                  suffix="R$"
                   placeholder="Sem limite"
                   value={band.max}
                   onChange={(event) =>

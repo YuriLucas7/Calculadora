@@ -4,6 +4,7 @@ import {
   calculatePricing,
   detectPriceCliff,
   findMinimumPrice,
+  getPriceBoundaries,
 } from "../src/services/pricingEngine.js";
 
 const common = {
@@ -130,4 +131,26 @@ test("detecta queda de sobra na troca de faixa", () => {
     ],
   };
   assert.ok(detectPriceCliff("shopee", common, config, 4999));
+});
+
+test("converte a fronteira TikTok para preço bruto quando há desconto da loja", () => {
+  const config = { ...base, sellerDiscountPct: 10 };
+  const boundary = getPriceBoundaries("tiktok", config)[1];
+  const before = calculatePricing("tiktok", common, config, boundary - 1);
+  const at = calculatePricing("tiktok", common, config, boundary);
+  assert.ok(before.revenue < 5000);
+  assert.ok(at.revenue >= 5000);
+});
+
+test("não confirma Shopee quando o preço cai em lacuna entre faixas", () => {
+  const config = {
+    ...base,
+    bands: [
+      { min: 0, max: 29.99, commission: 12, fixedFee: 2 },
+      { min: 50, max: "", commission: 14, fixedFee: 3 },
+    ],
+  };
+  const result = calculatePricing("shopee", { ...common, price: 40 }, config);
+  assert.equal(result.complete, false);
+  assert.ok(result.missing.includes("faixa Shopee aplicável ao preço"));
 });

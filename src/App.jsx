@@ -3,15 +3,18 @@ import CommonCostsForm from "./components/CommonCostsForm";
 import FocusResult from "./components/FocusResult";
 import ComparisonOverview from "./components/ComparisonOverview";
 import SourcesPanel from "./components/SourcesPanel";
+import WorkspaceTools from "./components/WorkspaceTools";
 import { MARKETPLACES } from "./config/marketplaces";
+import { usePricingLibrary } from "./hooks/usePricingLibrary";
+import { usePwaInstall } from "./hooks/usePwaInstall";
 import { usePricingScenarios } from "./hooks/usePricingScenarios";
 import { useTheme } from "./hooks/useTheme";
 import {
   calculatePricing,
   detectPriceCliff,
   findMinimumPrice,
+  getPriceBoundaries,
 } from "./services/pricingEngine";
-import { toCents } from "./utils/money";
 
 const emptyChannel = (defaults) => ({
   ...defaults,
@@ -55,14 +58,36 @@ const INITIAL_STATE = {
   ),
 };
 
+const downloadFile = (name, content, type) => {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
 export default function App() {
   const { theme, toggleTheme } = useTheme();
-  const { data, setData, scenarios, saveScenario, loadScenario, clearAll } =
-    usePricingScenarios(INITIAL_STATE);
+  const {
+    data,
+    setData,
+    scenarios,
+    saveScenario,
+    loadScenario,
+    deleteScenario,
+    duplicateScenario,
+    renameScenario,
+    importScenarios,
+    clearAll,
+  } = usePricingScenarios(INITIAL_STATE);
+  const library = usePricingLibrary();
+  const pwa = usePwaInstall();
   const [scenarioName, setScenarioName] = useState("");
   const [savedNotice, setSavedNotice] = useState(false);
   const [activeChannel, setActiveChannel] = useState("tiktok");
   const [showScenarios, setShowScenarios] = useState(false);
+  const [mode, setMode] = useState("quick");
 
   const computed = useMemo(
     () =>
@@ -82,13 +107,10 @@ export default function App() {
                 Number(data.common.targetValue) || 0,
               )
             : null;
-          const boundaries = [result.price];
-          if (channelId === "tiktok") boundaries.push(4999);
-          if (channelId === "shopee")
-            config.bands.forEach((band) => {
-              if (band.max !== "" && band.max != null)
-                boundaries.push(toCents(band.max));
-            });
+          const boundaries = [
+            result.price,
+            ...getPriceBoundaries(channelId, config).map((value) => value - 1),
+          ];
           const cliff =
             boundaries
               .map((price) =>
@@ -101,6 +123,13 @@ export default function App() {
     [data],
   );
 
+  const completeResults = Object.entries(computed).filter(
+    ([, item]) => item.result.complete,
+  );
+  const bestChannel = completeResults.sort(
+    ([, a], [, b]) => b.result.profit - a.result.profit,
+  )[0]?.[0];
+
   const updateCommon = (field, value) =>
     setData((current) => ({
       ...current,
@@ -111,9 +140,62 @@ export default function App() {
       ...current,
       channels: {
         ...current.channels,
-        [channelId]: { ...current.channels[channelId], [field]: value },
+        [channelId]:
+          field === "__profile__"
+            ? value
+            : { ...current.channels[channelId], [field]: value },
       },
     }));
+
+  const exportJson = () =>
+    downloadFile(
+      `paviosi-backup-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify(
+        {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data,
+          scenarios,
+          products: library.productProfiles,
+          tariffs: library.tariffProfiles,
+        },
+        null,
+        2,
+      ),
+      "application/json",
+    );
+
+  const exportCsv = () => {
+    const quote = (value) => `"${String(value).replaceAll('"', '""')}"`;
+    const lines = [
+      ["Marketplace", "Preço", "Repasse", "Lucro", "Margem (%)", "Faixa"],
+      ...Object.entries(computed).map(([id, item]) => [
+        MARKETPLACES[id].name,
+        (item.result.price / 100).toFixed(2),
+        (item.result.payout / 100).toFixed(2),
+        item.result.complete ? (item.result.profit / 100).toFixed(2) : "",
+        item.result.complete ? item.result.margin.toFixed(2) : "",
+        item.result.band || "",
+      ]),
+    ];
+    downloadFile(
+      `paviosi-resultados-${new Date().toISOString().slice(0, 10)}.csv`,
+      `\ufeff${lines.map((line) => line.map(quote).join(";")).join("\n")}`,
+      "text/csv;charset=utf-8",
+    );
+  };
+
+  const importBackup = (backup) => {
+    if (!backup || backup.version !== 1 || !backup.data?.common) {
+      throw new Error("Backup inválido");
+    }
+    setData(backup.data);
+    importScenarios(backup.scenarios);
+    library.importLibrary({
+      products: backup.products,
+      tariffs: backup.tariffs,
+    });
+  };
 
   const handleSave = () => {
     saveScenario(scenarioName || data.common.product || "Novo cenário");
@@ -174,17 +256,39 @@ export default function App() {
               automaticamente.
             </p>
           </div>
-          <button
-            className="btn btn-soft"
-            type="button"
-            onClick={() => setShowScenarios((current) => !current)}
-            aria-expanded={showScenarios}
-          >
-            <i className="bi bi-bookmark" /> Cenários{" "}
-            {scenarios.length > 0 && (
-              <span className="count-badge">{scenarios.length}</span>
-            )}
-          </button>
+          <div className="intro-actions">
+            <div
+              className="mode-switch"
+              role="group"
+              aria-label="Modo da calculadora"
+            >
+              <button
+                className={mode === "quick" ? "active" : ""}
+                type="button"
+                onClick={() => setMode("quick")}
+              >
+                Rápido
+              </button>
+              <button
+                className={mode === "advanced" ? "active" : ""}
+                type="button"
+                onClick={() => setMode("advanced")}
+              >
+                Avançado
+              </button>
+            </div>
+            <button
+              className="btn btn-soft"
+              type="button"
+              onClick={() => setShowScenarios((current) => !current)}
+              aria-expanded={showScenarios}
+            >
+              <i className="bi bi-bookmark" /> Cenários{" "}
+              {scenarios.length > 0 && (
+                <span className="count-badge">{scenarios.length}</span>
+              )}
+            </button>
+          </div>
         </section>
 
         {showScenarios && (
@@ -233,7 +337,11 @@ export default function App() {
         )}
 
         <section className="calculator-workspace">
-          <CommonCostsForm values={data.common} onChange={updateCommon} />
+          <CommonCostsForm
+            values={data.common}
+            onChange={updateCommon}
+            mode={mode}
+          />
           <FocusResult
             channelId={activeChannel}
             marketplace={MARKETPLACES[activeChannel]}
@@ -244,6 +352,11 @@ export default function App() {
             }
             marketplaces={MARKETPLACES}
             onSelectChannel={setActiveChannel}
+            common={data.common}
+            mode={mode}
+            bestChannelName={
+              bestChannel ? MARKETPLACES[bestChannel].name : null
+            }
           />
         </section>
 
@@ -252,6 +365,45 @@ export default function App() {
           marketplaces={MARKETPLACES}
           activeChannel={activeChannel}
           onSelect={setActiveChannel}
+        />
+
+        <WorkspaceTools
+          scenarios={scenarios}
+          onLoadScenario={loadScenario}
+          onDeleteScenario={deleteScenario}
+          onDuplicateScenario={duplicateScenario}
+          onRenameScenario={renameScenario}
+          productProfiles={library.productProfiles}
+          tariffProfiles={library.tariffProfiles}
+          activeChannel={activeChannel}
+          onSaveProduct={(name) => library.saveProduct(name, data.common)}
+          onLoadProduct={(id) => {
+            const item = library.productProfiles.find(
+              (profile) => profile.id === id,
+            );
+            if (item)
+              setData((current) => ({ ...current, common: item.common }));
+          }}
+          onDeleteProduct={library.deleteProduct}
+          onSaveTariff={(name) =>
+            library.saveTariff(
+              name,
+              activeChannel,
+              data.channels[activeChannel],
+            )
+          }
+          onLoadTariff={(id) => {
+            const item = library.tariffProfiles.find(
+              (profile) => profile.id === id,
+            );
+            if (item) updateChannel(activeChannel, "__profile__", item.config);
+          }}
+          onDeleteTariff={library.deleteTariff}
+          onExportJson={exportJson}
+          onExportCsv={exportCsv}
+          onImport={importBackup}
+          canInstall={pwa.canInstall}
+          onInstall={pwa.install}
         />
 
         <SourcesPanel />

@@ -1,6 +1,6 @@
-import FormField from "./FormField";
+import FormField, { MoneyInput } from "./FormField";
 
-export default function CommonCostsForm({ values, onChange }) {
+export default function CommonCostsForm({ values, onChange, mode }) {
   const set = (field) => (event) => onChange(field, event.target.value);
   return (
     <section className="input-panel" aria-labelledby="common-title">
@@ -62,19 +62,26 @@ export default function CommonCostsForm({ values, onChange }) {
               <option value="percent">%</option>
               <option value="value">R$</option>
             </select>
-            <input
-              className="form-control"
-              type="number"
-              min="0"
-              step="0.01"
-              value={values.tax}
-              onChange={set("tax")}
-            />
+            {values.taxMode === "value" ? (
+              <MoneyInput value={values.tax} onChange={set("tax")} />
+            ) : (
+              <input
+                className="form-control"
+                type="number"
+                min="0"
+                step="0.01"
+                value={values.tax}
+                onChange={set("tax")}
+              />
+            )}
           </div>
         </label>
       </div>
 
-      <details className="extra-costs">
+      <details
+        className="extra-costs"
+        open={mode === "advanced" ? true : undefined}
+      >
         <summary>
           <span>
             <i className="bi bi-sliders2" /> Outros custos e meta
@@ -121,14 +128,21 @@ export default function CommonCostsForm({ values, onChange }) {
                 <option value="value">R$</option>
                 <option value="margin">%</option>
               </select>
-              <input
-                className="form-control"
-                type="number"
-                min="0"
-                step="0.01"
-                value={values.targetValue}
-                onChange={set("targetValue")}
-              />
+              {values.targetType === "value" ? (
+                <MoneyInput
+                  value={values.targetValue}
+                  onChange={set("targetValue")}
+                />
+              ) : (
+                <input
+                  className="form-control"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={values.targetValue}
+                  onChange={set("targetValue")}
+                />
+              )}
             </div>
           </label>
         </div>

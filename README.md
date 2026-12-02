@@ -17,6 +17,12 @@ Aplicativo web estático para comparar Mercado Livre, TikTok Shop, SHEIN e Shope
 - Salva rascunhos e até 20 cenários no `localStorage`, com opção de limpar tudo.
 - Layout responsivo em Bootstrap: quatro colunas em telas largas, duas em tablets e cartões empilhados no celular.
 - Tema claro e escuro com preferência persistida no navegador.
+- Oferece modos rápido e avançado para manter a tela objetiva.
+- Usa máscara monetária de caixa, digitada da direita para a esquerda.
+- Inclui simulador de preços, diagnóstico automático e auditoria das fórmulas.
+- Salva perfis de produtos e tarifas, além de duplicar, renomear e excluir cenários.
+- Exporta backup JSON, comparação CSV e impressão otimizada para PDF.
+- Pode ser instalado como PWA e continua disponível offline após o primeiro acesso.
 
 ## Como executar
 

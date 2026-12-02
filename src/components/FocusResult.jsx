@@ -1,4 +1,6 @@
 import ChannelConfig from "./ChannelConfig";
+import DiagnosticsPanel from "./DiagnosticsPanel";
+import PriceSimulator from "./PriceSimulator";
 import { formatMoney, formatPercent } from "../utils/money";
 
 const commercialPrice = (cents) => {
@@ -17,6 +19,9 @@ export default function FocusResult({
   onChange,
   marketplaces,
   onSelectChannel,
+  common,
+  mode,
+  bestChannelName,
 }) {
   const status = !result.complete
     ? "incomplete"
@@ -147,6 +152,22 @@ export default function FocusResult({
           </div>
         )}
 
+        <DiagnosticsPanel
+          result={result}
+          cliff={cliff}
+          target={target}
+          common={common}
+          bestChannelName={bestChannelName}
+        />
+
+        <PriceSimulator
+          channelId={channelId}
+          common={common}
+          config={values}
+          result={result}
+          target={target}
+        />
+
         <details className="operation-summary">
           <summary>
             <span>
@@ -187,6 +208,7 @@ export default function FocusResult({
           marketplace={marketplace}
           values={values}
           onChange={onChange}
+          mode={mode}
         />
       </div>
     </section>
