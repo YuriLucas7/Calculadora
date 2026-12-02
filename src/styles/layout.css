@@ -1,0 +1,275 @@
+.platform-shell {
+  min-height: 100vh;
+  background: #f4f6fa;
+}
+
+.app-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1050;
+  width: 16.5rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 0.9rem;
+  color: #eef1f7;
+  background:
+    radial-gradient(
+      circle at 15% 5%,
+      rgba(139, 102, 243, 0.2),
+      transparent 30%
+    ),
+    #121722;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.45rem 1.45rem;
+}
+
+.sidebar-brand > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sidebar-brand strong {
+  font-size: 0.84rem;
+  letter-spacing: 0.13em;
+}
+
+.sidebar-brand small {
+  color: #8f9aae;
+  font-size: 0.8rem;
+}
+
+.sidebar-nav {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.sidebar-label {
+  padding: 0 0.7rem 0.35rem;
+  color: #707b90;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem;
+  color: #aab3c4;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 0.9rem;
+  transition: 0.18s ease;
+}
+
+.sidebar-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.sidebar-link.active {
+  color: #fff;
+  background: rgba(133, 96, 241, 0.16);
+  border-color: rgba(164, 134, 250, 0.2);
+}
+
+.sidebar-link.active::before {
+  content: "";
+  position: absolute;
+  left: -0.92rem;
+  width: 0.22rem;
+  height: 2rem;
+  background: #9a7bf5;
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.sidebar-link > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-link strong {
+  font-size: 0.94rem;
+}
+
+.sidebar-link small {
+  color: #79859a;
+  font-size: 0.78rem;
+}
+
+.sidebar-link.active small {
+  color: #aa9acb;
+}
+
+.sidebar-icon {
+  width: 2.45rem;
+  height: 2.45rem;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  background: rgba(255, 255, 255, 0.055);
+  border-radius: 0.72rem;
+}
+
+.sidebar-link.active .sidebar-icon {
+  color: #b7a3f8;
+  background: rgba(142, 105, 246, 0.18);
+}
+
+.sidebar-footer {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: auto;
+  padding: 0.8rem 0.35rem 0.2rem;
+  color: #778398;
+}
+
+.sidebar-footer > small {
+  padding-inline: 0.45rem;
+  font-size: 0.75rem;
+}
+
+.sidebar-theme {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.7rem 0.75rem;
+  color: #bcc4d3;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.78rem;
+  font-weight: 700;
+}
+
+.sidebar-theme:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.platform-content {
+  min-height: 100vh;
+  margin-left: 16.5rem;
+}
+
+.route-stage {
+  min-height: 100vh;
+}
+
+.calculator-page {
+  min-height: 100vh;
+  background: #f4f6fa;
+}
+
+.mobile-appbar,
+.sidebar-backdrop {
+  display: none;
+}
+
+[data-bs-theme="dark"] .platform-shell,
+[data-bs-theme="dark"] .calculator-page {
+  background: #0f141c;
+}
+
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    width: min(18rem, 86vw);
+    transform: translateX(-102%);
+    transition: transform 0.22s ease;
+    box-shadow: 1.5rem 0 3rem rgba(0, 0, 0, 0.25);
+  }
+
+  .app-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .platform-content {
+    margin-left: 0;
+  }
+
+  .mobile-appbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    min-height: 3.75rem;
+    display: grid;
+    grid-template-columns: 2.7rem 1fr 2.1rem;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.9rem;
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+  }
+
+  .mobile-appbar > strong {
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  .mobile-menu-button {
+    width: 2.7rem;
+    height: 2.7rem;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-radius: 0.7rem;
+    font-size: 1.45rem;
+  }
+
+  .mobile-brand-mark {
+    width: 2rem;
+    height: 2rem;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: var(--primary);
+    border-radius: 0.58rem 0.58rem 0.58rem 0.2rem;
+    font-weight: 900;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    display: block;
+    background: rgba(5, 9, 16, 0.58);
+    border: 0;
+  }
+
+  [data-bs-theme="dark"] .mobile-appbar {
+    background: rgba(15, 20, 28, 0.92);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .page-intro {
+    padding-top: 1.35rem;
+  }
+
+  .intro-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .intro-actions .mode-switch {
+    flex: 1 1 100%;
+  }
+
+  .intro-actions .btn {
+    flex: 1;
+  }
+}

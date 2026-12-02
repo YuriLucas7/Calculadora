@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import CommonCostsForm from "./components/CommonCostsForm";
 import FocusResult from "./components/FocusResult";
 import ComparisonOverview from "./components/ComparisonOverview";
@@ -8,7 +8,6 @@ import { MARKETPLACES } from "./config/marketplaces";
 import { usePricingLibrary } from "./hooks/usePricingLibrary";
 import { usePwaInstall } from "./hooks/usePwaInstall";
 import { usePricingScenarios } from "./hooks/usePricingScenarios";
-import { useTheme } from "./hooks/useTheme";
 import {
   calculatePricing,
   detectPriceCliff,
@@ -69,7 +68,6 @@ const downloadFile = (name, content, type) => {
 };
 
 export default function App() {
-  const { theme, toggleTheme } = useTheme();
   const {
     data,
     setData,
@@ -89,6 +87,28 @@ export default function App() {
   const [activeChannel, setActiveChannel] = useState("tiktok");
   const [showScenarios, setShowScenarios] = useState(false);
   const [mode, setMode] = useState("quick");
+
+  useEffect(() => {
+    const stored = localStorage.getItem("paviosi-hunter-selection-v1");
+    if (!stored) return;
+    try {
+      const selection = JSON.parse(stored);
+      if (selection?.title && Number(selection?.price) > 0) {
+        setData((current) => ({
+          ...current,
+          common: {
+            ...current.common,
+            product: selection.title,
+            price: Number(selection.price),
+          },
+        }));
+      }
+    } catch {
+      // Ignora uma seleção antiga ou inválida sem interromper a calculadora.
+    } finally {
+      localStorage.removeItem("paviosi-hunter-selection-v1");
+    }
+  }, [setData]);
 
   const computed = useMemo(
     () =>
@@ -206,48 +226,8 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="container-fluid app-container topbar-inner">
-          <a className="brand" href="#inicio" aria-label="Paviosi, início">
-            <span className="brand-mark">P</span>
-            <span>PAVIOSI</span>
-            <span className="brand-product">Precificação</span>
-          </a>
-          <nav className="top-actions" aria-label="Ações principais">
-            <button
-              className="btn btn-ghost"
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"
-              }
-              title={theme === "dark" ? "Tema claro" : "Tema escuro"}
-            >
-              <i
-                className={`bi ${theme === "dark" ? "bi-sun" : "bi-moon-stars"}`}
-              />{" "}
-              <span>{theme === "dark" ? "Tema claro" : "Tema escuro"}</span>
-            </button>
-            <a href="#fontes" className="btn btn-ghost">
-              <i className="bi bi-journal-check" /> <span>Fontes</span>
-            </a>
-            <button
-              className="btn btn-ghost danger-hover"
-              type="button"
-              onClick={() =>
-                window.confirm(
-                  "Limpar o rascunho e todos os cenários salvos neste navegador?",
-                ) && clearAll()
-              }
-            >
-              <i className="bi bi-trash3" /> <span>Limpar dados</span>
-            </button>
-          </nav>
-        </div>
-      </header>
-
-      <main id="inicio" className="container-fluid app-container">
+    <div className="calculator-page" id="inicio">
+      <div className="container-fluid app-container">
         <section className="page-intro">
           <div>
             <span className="eyebrow">Calculadora multicanal</span>
@@ -288,6 +268,17 @@ export default function App() {
               {scenarios.length > 0 && (
                 <span className="count-badge">{scenarios.length}</span>
               )}
+            </button>
+            <button
+              className="btn btn-soft"
+              type="button"
+              onClick={() =>
+                window.confirm(
+                  "Limpar o rascunho e todos os cenários salvos neste navegador?",
+                ) && clearAll()
+              }
+            >
+              <i className="bi bi-trash3" /> Limpar
             </button>
           </div>
         </section>
@@ -415,7 +406,7 @@ export default function App() {
             conta
           </span>
         </footer>
-      </main>
+      </div>
     </div>
   );
 }

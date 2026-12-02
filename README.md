@@ -1,6 +1,8 @@
 # Calculadora de Precificação Multicanal
 
-Aplicação web estática para estimar o resultado de vendas em diferentes marketplaces. Todo o processamento acontece no navegador, sem backend, autenticação, banco de dados ou acesso às contas dos canais.
+Aplicação web para estimar o resultado de vendas em diferentes marketplaces. Os cálculos e dados salvos são processados no navegador, sem autenticação ou banco de dados.
+
+A interface também contém um Hunter de produtos. A navegação usa rotas separadas para a calculadora e para a pesquisa de mercado, com suporte aos botões voltar e avançar do navegador.
 
 ## Como funciona
 
@@ -81,6 +83,38 @@ As regras configuradas na conta do vendedor devem prevalecer sobre os valores in
 - Exportação da comparação em CSV.
 - Impressão otimizada para PDF.
 - Instalação como PWA e funcionamento offline após o primeiro acesso.
+- Sidebar responsivo com rotas para Calculadora e Hunter.
+- Hunter com comparação de preços, estatísticas e envio do anúncio escolhido para a calculadora.
+- Conectores isolados por marketplace, preparados para APIs oficiais.
+
+## Hunter e API opcional
+
+A interface do Hunter faz parte do build estático. A consulta automática exige um pequeno serviço separado porque tokens oficiais não podem ficar expostos no navegador.
+
+O conector inicial do Mercado Livre está em `server/hunter-server.mjs`. Sem credenciais, o Hunter mantém os atalhos de pesquisa externa e informa que a busca interna ainda precisa ser ativada.
+
+Para executar localmente:
+
+```bash
+copy .env.example .env
+npm run hunter:api
+```
+
+Em outro terminal:
+
+```bash
+npm run dev
+```
+
+Variáveis necessárias:
+
+```text
+Frontend: VITE_HUNTER_API_URL
+Backend: MERCADO_LIVRE_ACCESS_TOKEN
+Backend: HUNTER_ALLOWED_ORIGINS
+```
+
+O token deve ser configurado exclusivamente no serviço do backend, nunca como uma variável `VITE_*`.
 
 ## Armazenamento
 
@@ -119,7 +153,7 @@ Build command: npm ci && npm run build
 Publish directory: dist
 ```
 
-Não é necessário configurar servidor, banco de dados ou variáveis de ambiente.
+Não é necessário configurar servidor, banco de dados ou variáveis de ambiente para a calculadora. A busca automática do Hunter requer o serviço opcional descrito acima.
 
 ## Estrutura principal
 
@@ -129,6 +163,7 @@ src/config/marketplaces.js    configurações iniciais dos canais
 src/hooks/                    persistência e preferências do navegador
 src/services/pricingEngine.js motor de cálculo e busca de preços
 src/styles/                   estilos responsivos e temas
+server/hunter-server.mjs      proxy seguro para APIs dos marketplaces
 tests/                        testes das regras e fronteiras de preço
 ```
 

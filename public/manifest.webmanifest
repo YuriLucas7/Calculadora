@@ -1,7 +1,7 @@
 {
-  "name": "Calculadora de Precificação Paviosi",
+  "name": "Central de Vendas Paviosi",
   "short_name": "Paviosi",
-  "description": "Precificação multicanal com cálculo de lucro, margem e tarifas.",
+  "description": "Precificação multicanal e pesquisa comparativa de produtos.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f6fa",

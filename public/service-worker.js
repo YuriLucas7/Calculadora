@@ -1,4 +1,4 @@
-const CACHE = "paviosi-calculadora-v1";
+const CACHE = "paviosi-central-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/paviosi-icon.svg"];
 
 self.addEventListener("install", (event) => {

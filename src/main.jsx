@@ -4,11 +4,13 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./styles/base.css";
 import "./styles/calculator.css";
-import App from "./App";
+import "./styles/layout.css";
+import "./styles/hunter.css";
+import PlatformApp from "./PlatformApp";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <App />
+    <PlatformApp />
   </React.StrictMode>,
 );
 

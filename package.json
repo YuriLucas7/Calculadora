@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "hunter:api": "node server/hunter-server.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
@@ -17,6 +18,7 @@
     "bootstrap-icons": "^1.13.1",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
+    "react-router-dom": "^7.18.7",
     "simple-icons": "^16.39.0"
   },
   "devDependencies": {
