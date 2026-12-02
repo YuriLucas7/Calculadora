@@ -71,11 +71,6 @@ Para atualizar uma regra confirmada, altere a configuração/módulo corresponde
 
 Promoções temporárias e benefícios de novos vendedores não são usados como padrão.
 
-## Convenções reaproveitadas do EduControl
-
-O front-end do EduControl foi usado somente como referência de estrutura e permaneceu inalterado. Foram reaproveitados os padrões de React + Vite em JavaScript, separação entre `components`, `hooks`, `services`, `utils`, `config` e estilos, componentes reutilizáveis, módulos ES, testes com `node:test`, Prettier e Oxlint.
-
-Foram adaptados o domínio, o design, a navegação e a persistência para uma calculadora estática. Não foram trazidos autenticação, API, credenciais, dados reais ou módulos escolares.
 
 ## Limites da estimativa
 
@@ -84,5 +79,3 @@ Foram adaptados o domínio, o design, a navegação e a persistência para uma c
 - Impostos: o app só usa a alíquota ou valor informado; não presume regime tributário.
 - Arredondamento: cada cobrança é arredondada para centavos antes da soma.
 - A unidade simulada é sempre uma unidade comercial; um kit anunciado como item conta como um item.
-
-Nenhum custo real da Paviosi está incluído no código.
