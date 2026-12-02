@@ -33,6 +33,9 @@ body {
   min-height: 100vh;
   background: #f5f7fb;
   color: var(--ink);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 button,
 input,
@@ -106,6 +109,34 @@ a {
   margin: 0;
   font-weight: 800;
   letter-spacing: -0.03em;
+}
+
+[data-bs-theme="dark"] {
+  --ink: #eef1f7;
+  --muted: #9ba6b8;
+  --border: #2b3444;
+  --surface: #171d27;
+  --primary: #9b7df5;
+  --primary-dark: #b19aff;
+  --mint: #4bd2a8;
+  --danger: #ff7788;
+}
+
+[data-bs-theme="dark"] body {
+  background: #0f141c;
+  color: var(--ink);
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select,
+[data-bs-theme="dark"] .input-group-text {
+  color: #e9edf5;
+  background-color: #121821;
+  border-color: #354052;
+}
+
+[data-bs-theme="dark"] .form-control::placeholder {
+  color: #707b8d;
 }
 
 @media (max-width: 575.98px) {

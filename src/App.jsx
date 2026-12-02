@@ -5,6 +5,7 @@ import ComparisonOverview from "./components/ComparisonOverview";
 import SourcesPanel from "./components/SourcesPanel";
 import { MARKETPLACES } from "./config/marketplaces";
 import { usePricingScenarios } from "./hooks/usePricingScenarios";
+import { useTheme } from "./hooks/useTheme";
 import {
   calculatePricing,
   detectPriceCliff,
@@ -55,6 +56,7 @@ const INITIAL_STATE = {
 };
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
   const { data, setData, scenarios, saveScenario, loadScenario, clearAll } =
     usePricingScenarios(INITIAL_STATE);
   const [scenarioName, setScenarioName] = useState("");
@@ -130,6 +132,20 @@ export default function App() {
             <span className="brand-product">Precificação</span>
           </a>
           <nav className="top-actions" aria-label="Ações principais">
+            <button
+              className="btn btn-ghost"
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"
+              }
+              title={theme === "dark" ? "Tema claro" : "Tema escuro"}
+            >
+              <i
+                className={`bi ${theme === "dark" ? "bi-sun" : "bi-moon-stars"}`}
+              />{" "}
+              <span>{theme === "dark" ? "Tema claro" : "Tema escuro"}</span>
+            </button>
             <a href="#fontes" className="btn btn-ghost">
               <i className="bi bi-journal-check" /> <span>Fontes</span>
             </a>

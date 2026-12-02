@@ -16,6 +16,7 @@ Aplicativo web estático para comparar Mercado Livre, TikTok Shop, SHEIN e Shope
 - Permite cadastrar faixas manuais da Shopee sem apresentar uma tabela não confirmada como oficial.
 - Salva rascunhos e até 20 cenários no `localStorage`, com opção de limpar tudo.
 - Layout responsivo em Bootstrap: quatro colunas em telas largas, duas em tablets e cartões empilhados no celular.
+- Tema claro e escuro com preferência persistida no navegador.
 
 ## Como executar
 
