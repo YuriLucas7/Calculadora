@@ -6,8 +6,19 @@ const discountValue = (price, rate, amount) =>
   Math.min(price, pct(price, rate) + toCents(amount));
 
 export function resolveChannelRule(channelId, priceCents, config) {
+  const baseCommission = Number(config.commission) || 0;
+  const premiumExtra =
+    config.premiumCommissionExtra === "" ||
+    config.premiumCommissionExtra == null
+      ? 5
+      : Number(config.premiumCommissionExtra) || 0;
+  const isMercadoLivrePremium =
+    channelId === "mercadoLivre" && config.listingType === "premium";
   const base = {
-    commission: Number(config.commission) || 0,
+    commission:
+      isMercadoLivrePremium && baseCommission > 0
+        ? baseCommission + premiumExtra
+        : baseCommission,
     fixedFee: toCents(config.fixedFee),
   };
   if (channelId === "tiktok") {
@@ -39,7 +50,10 @@ export function resolveChannelRule(channelId, priceCents, config) {
   }
   return {
     ...base,
-    band: "Regra informada",
+    band:
+      channelId === "mercadoLivre"
+        ? `Anúncio ${isMercadoLivrePremium ? "Premium" : "Clássico"}`
+        : "Regra informada",
     matched: channelId !== "shopee" || !config.bands?.length,
   };
 }
@@ -67,6 +81,9 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   if (hasShopeeBands && !rule.matched)
     missing.push("faixa Shopee aplicável ao preço");
   const commission = pct(revenue, rule.commission);
+  const mandatoryFreeShipping = channelId === "mercadoLivre" && price >= 7900;
+  const freeShippingActive =
+    Boolean(config.freeShipping) || mandatoryFreeShipping;
   const shippingProgramRaw = pct(revenue, config.shippingProgram);
   const shippingProgram = config.shippingProgramCap
     ? Math.min(shippingProgramRaw, toCents(config.shippingProgramCap))
@@ -82,7 +99,7 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     ["Outras tarifas no repasse", toCents(config.otherMarketplaceFee)],
     [
       "Frete pago pela loja",
-      config.freeShipping ? toCents(config.sellerShippingCost) : 0,
+      freeShippingActive ? toCents(config.sellerShippingCost) : 0,
     ],
   ];
   const marketplaceTotal = marketplaceFees.reduce(
@@ -125,6 +142,8 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     band: rule.band,
     effectiveCommission: rule.commission,
     effectiveFixedFee: rule.fixedFee,
+    mandatoryFreeShipping,
+    freeShippingActive,
     missing,
     complete: missing.length === 0,
   };
@@ -155,6 +174,7 @@ function grossBoundaryForRevenue(config, targetRevenue, hardMax) {
 
 export function getPriceBoundaries(channelId, config, hardMax = 10000000) {
   const boundaries = [1];
+  if (channelId === "mercadoLivre") boundaries.push(7900);
   if (channelId === "tiktok") {
     const boundary = grossBoundaryForRevenue(config, 5000, hardMax);
     if (boundary) boundaries.push(boundary);

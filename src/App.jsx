@@ -37,6 +37,7 @@ const emptyChannel = (defaults) => ({
 });
 
 const INITIAL_STATE = {
+  rulesVersion: 2,
   common: {
     product: "",
     price: "",

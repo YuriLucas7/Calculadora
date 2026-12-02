@@ -6,13 +6,14 @@ export const MARKETPLACES = {
     textColor: "#202020",
     verified: false,
     defaults: {
-      commission: 0,
+      commission: 14,
+      premiumCommissionExtra: 5,
       fixedFee: 0,
       shippingProgram: 0,
       listingType: "classico",
       logisticsMode: "Frete por conta do comprador",
     },
-    note: "Começa em anúncio Clássico, frete por conta do comprador e taxas 0. Ajuste conforme o simulador do anúncio.",
+    note: "Usa 14% no Clássico e 19% no Premium como referência editável. A partir de R$ 79,00, o frete grátis é ativado automaticamente.",
   },
   tiktok: {
     name: "TikTok Shop",
@@ -50,7 +51,7 @@ export const SOURCE_LINKS = [
     url: "https://developers.mercadolivre.com.br/pt_br/gerenciamento-de-pagamentos/comissao-por-vender",
     effective: "estrutura consultada; atualização oficial em 03/09/2026",
     detail:
-      "Percentual por categoria/tipo de anúncio; custo fixo também depende da logística.",
+      "Referência inicial de 14% no Clássico e 19% no Premium; a taxa exata varia por categoria e o custo fixo depende da logística.",
   },
   {
     marketplace: "TikTok Shop",

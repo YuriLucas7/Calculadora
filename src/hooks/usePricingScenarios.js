@@ -13,6 +13,7 @@ function read(key, fallback) {
 
 function normalizeData(initialState, candidate) {
   if (!candidate?.common || !candidate?.channels) return initialState;
+  const needsMercadoLivreRateMigration = candidate.rulesVersion !== 2;
   return {
     ...initialState,
     ...candidate,
@@ -21,6 +22,10 @@ function normalizeData(initialState, candidate) {
       Object.entries(initialState.channels).map(([id, defaults]) => {
         const saved = candidate.channels[id] || {};
         const merged = { ...defaults, ...saved };
+        if (id === "mercadoLivre" && needsMercadoLivreRateMigration) {
+          merged.commission = defaults.commission;
+          merged.premiumCommissionExtra = defaults.premiumCommissionExtra;
+        }
         if (merged.commission === "" || merged.commission == null)
           merged.commission = defaults.commission ?? 0;
         if (merged.fixedFee === "" || merged.fixedFee == null)

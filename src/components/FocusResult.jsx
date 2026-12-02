@@ -107,7 +107,11 @@ export default function FocusResult({
         )}
 
         {channelId === "mercadoLivre" && (
-          <MercadoLivreQuickControls values={values} onChange={onChange} />
+          <MercadoLivreQuickControls
+            values={values}
+            result={result}
+            onChange={onChange}
+          />
         )}
 
         <div className={`hero-result ${status}`}>

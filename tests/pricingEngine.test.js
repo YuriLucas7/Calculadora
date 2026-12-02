@@ -92,6 +92,50 @@ test("Mercado Livre soma rebates como crédito sem duplicar tarifas", () => {
   assert.equal(result.payout, 9150);
 });
 
+test("Mercado Livre aplica o adicional de comissão ao alternar para Premium", () => {
+  const config = {
+    ...base,
+    commission: 12,
+    premiumCommissionExtra: 5,
+  };
+  const classic = calculatePricing(
+    "mercadoLivre",
+    { ...common, price: 100 },
+    {
+      ...config,
+      listingType: "classico",
+    },
+  );
+  const premium = calculatePricing(
+    "mercadoLivre",
+    { ...common, price: 100 },
+    {
+      ...config,
+      listingType: "premium",
+    },
+  );
+  assert.equal(classic.effectiveCommission, 12);
+  assert.equal(premium.effectiveCommission, 17);
+  assert.equal(classic.profit - premium.profit, 500);
+});
+
+test("Mercado Livre ativa frete grátis automaticamente a partir de R$ 79", () => {
+  const config = {
+    ...base,
+    commission: 14,
+    sellerShippingCost: 10,
+    freeShipping: false,
+  };
+  const belowLimit = calculatePricing("mercadoLivre", common, config, 7899);
+  const atLimit = calculatePricing("mercadoLivre", common, config, 7900);
+  assert.equal(belowLimit.mandatoryFreeShipping, false);
+  assert.equal(belowLimit.marketplaceFees.at(-1)[1], 0);
+  assert.equal(atLimit.mandatoryFreeShipping, true);
+  assert.equal(atLimit.freeShippingActive, true);
+  assert.equal(atLimit.marketplaceFees.at(-1)[1], 1000);
+  assert.ok(getPriceBoundaries("mercadoLivre", config).includes(7900));
+});
+
 test("Shopee respeita bordas das faixas configuradas", () => {
   const config = {
     ...base,

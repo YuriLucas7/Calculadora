@@ -94,7 +94,9 @@ export default function ChannelConfig({
             onChange={set("priceOverride")}
           />
           <FormField
-            label="Comissão"
+            label={
+              channelId === "mercadoLivre" ? "Comissão do Clássico" : "Comissão"
+            }
             type="number"
             min="0"
             step="0.01"
@@ -108,9 +110,23 @@ export default function ChannelConfig({
             hint={
               isTikTok
                 ? "10% abaixo de R$ 50; 6% a partir de R$ 50."
-                : undefined
+                : channelId === "mercadoLivre"
+                  ? "Use a taxa do anúncio Clássico; o adicional Premium é somado automaticamente."
+                  : undefined
             }
           />
+          {channelId === "mercadoLivre" && (
+            <FormField
+              label="Adicional do Premium"
+              type="number"
+              min="0"
+              step="0.01"
+              suffix="p.p."
+              value={values.premiumCommissionExtra ?? 5}
+              onChange={set("premiumCommissionExtra")}
+              hint="Padrão de 5 pontos percentuais; ajuste conforme sua conta."
+            />
+          )}
           <FormField
             label="Tarifa fixa"
             type="number"

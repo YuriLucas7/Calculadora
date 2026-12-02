@@ -71,7 +71,6 @@ Para atualizar uma regra confirmada, altere a configuração/módulo corresponde
 
 Promoções temporárias e benefícios de novos vendedores não são usados como padrão.
 
-
 ## Limites da estimativa
 
 - Mercado Livre: categoria, reputação, modalidade logística, peso e dimensões podem alterar custos. Use o simulador oficial do anúncio.

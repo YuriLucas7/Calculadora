@@ -445,6 +445,12 @@
   color: #342f17;
   font-size: 0.88rem;
 }
+.ml-toggle-copy em {
+  color: #7a7040;
+  font-size: 0.7rem;
+  font-style: normal;
+  line-height: 1.35;
+}
 .ml-toggle-item .form-check-input {
   width: 2.45rem;
   height: 1.3rem;
@@ -1122,7 +1128,8 @@
   color: #fff3a3;
 }
 [data-bs-theme="dark"] .ml-quick-heading small,
-[data-bs-theme="dark"] .ml-toggle-copy small {
+[data-bs-theme="dark"] .ml-toggle-copy small,
+[data-bs-theme="dark"] .ml-toggle-copy em {
   color: #c4b970;
 }
 [data-bs-theme="dark"] .ml-toggle-item {
