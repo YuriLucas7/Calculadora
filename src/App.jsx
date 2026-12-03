@@ -357,7 +357,6 @@ export default function App() {
           marketplaces={MARKETPLACES}
           activeChannel={activeChannel}
           onSelect={setActiveChannel}
-          product={data.common.product}
         />
 
         <WorkspaceTools
@@ -397,6 +396,8 @@ export default function App() {
           onImport={importBackup}
           canInstall={pwa.canInstall}
           onInstall={pwa.install}
+          computed={computed}
+          marketplaces={MARKETPLACES}
         />
 
         <SourcesPanel />

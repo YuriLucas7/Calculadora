@@ -1,156 +1,147 @@
 import { formatMoney, formatPercent } from "../utils/money.js";
 
-const width = 1120;
-const padding = 36;
-const gap = 20;
-const cardWidth = (width - padding * 2 - gap) / 2;
-const rowHeight = 29;
+const cardWidth = 240;
+const cardHeight = 88;
+const spacing = 12;
+const padding = 14;
+const scale = 3;
 
-function channelDetails({ result, breakEven, target }) {
-  const { complete } = result;
-  const amount = (value) => (complete ? formatMoney(value) : "—");
-  return [
-    ["Preço de venda", result.price > 0 ? formatMoney(result.price) : "—"],
-    ["Lucro líquido", amount(result.profit)],
-    ["Margem sobre a receita", complete ? formatPercent(result.margin) : "—"],
-    ["Repasse estimado", amount(result.payout)],
-    ["ROI", complete && result.roi != null ? formatPercent(result.roi) : "—"],
-    ["Receita após desconto da loja", amount(result.revenue)],
-    ["Desconto da loja", amount(result.sellerDiscount)],
-    ["Desconto da plataforma", amount(result.platformDiscount)],
-    ["Preço de equilíbrio", breakEven ? formatMoney(breakEven.price) : "—"],
-    ["Preço mínimo para a meta", target ? formatMoney(target.price) : "—"],
-    [
-      "Comissão aplicada",
-      complete ? formatPercent(result.effectiveCommission) : "—",
-    ],
-    [
-      "Frete grátis ao comprador",
-      result.freeShippingActive ? "Ativo" : "Desativado",
-    ],
-    ["Total de tarifas do canal", amount(result.marketplaceTotal)],
-    ...result.marketplaceFees.map(([label, value]) => [label, amount(value)]),
-    ["Créditos no repasse", amount(result.marketplaceCredits)],
-    ["Total de custos próprios", amount(result.ownTotal)],
-    ...result.ownCosts.map(([label, value]) => [label, amount(value)]),
-  ];
+async function loadLogo(id, color) {
+  const source = document.querySelector(
+    `.overview-card .marketplace-logo-${id} svg`,
+  );
+  if (!source) return null;
+
+  const svg = source.cloneNode(true);
+  svg.setAttribute("color", color);
+  const { width, height } = source.viewBox.baseVal;
+  svg.setAttribute("width", width);
+  svg.setAttribute("height", height);
+  const image = new Image();
+  image.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+
+  try {
+    await image.decode();
+    return image;
+  } catch {
+    return null;
+  }
 }
 
-export async function createComparisonImage({
-  computed,
-  marketplaces,
-  product,
-}) {
-  const cards = Object.entries(marketplaces).map(([id, marketplace]) => ({
-    marketplace,
-    result: computed[id].result,
-    rows: channelDetails(computed[id]),
-  }));
-  const cardHeight =
-    103 + Math.max(...cards.map(({ rows }) => rows.length)) * rowHeight;
+export async function createComparisonImage({ computed, marketplaces }) {
+  const channels = Object.entries(marketplaces);
+  const logos = await Promise.all(
+    channels.map(([id, marketplace]) => loadLogo(id, marketplace.textColor)),
+  );
+  const width = 2 * padding + 2 * cardWidth + spacing;
+  const height =
+    2 * padding +
+    Math.ceil(channels.length / 2) * (cardHeight + spacing) -
+    spacing;
+  const dark = document.documentElement.dataset.bsTheme === "dark";
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = 176 + Math.ceil(cards.length / 2) * (cardHeight + gap) + 30;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Não foi possível desenhar a imagem.");
+  ctx.scale(scale, scale);
 
-  function write(
-    value,
-    x,
-    y,
-    { size = 18, color = "#26324a", bold = false, max, right = false } = {},
-  ) {
-    ctx.font = `${bold ? 700 : 400} ${size}px system-ui, sans-serif`;
-    ctx.fillStyle = color;
-    ctx.textAlign = right ? "right" : "left";
-    let label = String(value ?? "");
-    if (max && ctx.measureText(label).width > max) {
-      const chars = Array.from(label);
-      while (chars.length && ctx.measureText(chars.join("") + "…").width > max)
-        chars.pop();
-      label = chars.join("") + "…";
+  function roundedBox(x, y, w, h, radius, background, border) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fillStyle = background;
+    ctx.fill();
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.stroke();
     }
-    ctx.fillText(label, x, y);
   }
 
-  ctx.fillStyle = "#eef1fb";
-  ctx.fillRect(0, 0, width, canvas.height);
-  ctx.fillStyle = "#231647";
-  ctx.fillRect(0, 0, width, 151);
-  write("COMPARATIVO DE MARKETPLACES", padding, 42, {
-    color: "#c9b6ff",
-    bold: true,
-  });
-  write(
-    (product || "").trim().slice(0, 200) || "Simulação de venda",
-    padding,
-    95,
-    {
-      size: 37,
-      color: "#ffffff",
-      bold: true,
-      max: width - padding * 2,
-    },
-  );
-  write(
-    "Estimativas por venda  •  " + new Date().toLocaleDateString("pt-BR"),
-    padding,
-    127,
-    {
-      color: "#dfd6f6",
-    },
-  );
+  function write(text, x, y, size, weight, color, maxWidth) {
+    ctx.fillStyle = color;
+    ctx.font = `${weight} ${size}px system-ui, sans-serif`;
+    ctx.fillText(text, x, y, maxWidth);
+  }
 
-  cards.forEach(({ marketplace, result, rows }, index) => {
-    const x = padding + (index % 2) * (cardWidth + gap);
-    const y = 170 + Math.floor(index / 2) * (cardHeight + gap);
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(x, y, cardWidth, cardHeight);
-    ctx.fillStyle = marketplace.color;
-    ctx.fillRect(x, y, cardWidth, 7);
-    write(marketplace.name, x + 20, y + 43, { size: 28, bold: true });
-    write(
-      result.complete ? result.band : `Pendente: ${result.missing.join(", ")}`,
-      x + 20,
-      y + 70,
-      {
-        size: 17,
-        color: result.complete ? "#52617b" : "#9f2940",
-        max: cardWidth - 40,
-      },
+  ctx.fillStyle = dark ? "#171d27" : "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+
+  channels.forEach(([id, marketplace], index) => {
+    const { result } = computed[id];
+    const x = padding + (index % 2) * (cardWidth + spacing);
+    const y = padding + Math.floor(index / 2) * (cardHeight + spacing);
+    roundedBox(
+      x,
+      y,
+      cardWidth,
+      cardHeight,
+      12,
+      dark ? "#141a23" : "#fafbfc",
+      dark ? "#303949" : "#e7eaf0",
     );
+    roundedBox(x + 14, y + 24, 40, 40, 10, marketplace.color);
 
-    rows.forEach(([label, value], row) => {
-      const top = y + 86 + row * rowHeight;
-      if (row % 2 === 0 || row === 1) {
-        ctx.fillStyle = row < 3 ? "#f0ebff" : "#f5f7fc";
-        ctx.fillRect(x + 10, top, cardWidth - 20, rowHeight);
-      }
-      const valueColor =
-        row === 1 && result.complete
-          ? result.profit < 0
-            ? "#a22640"
-            : "#126747"
-          : "#26324a";
-      write(label, x + 20, top + 21, { bold: row < 4, max: cardWidth - 204 });
-      write(value, x + cardWidth - 20, top + 21, {
-        bold: row < 4,
-        right: true,
-        color: valueColor,
-        max: 160,
-      });
-    });
+    const logo = logos[index];
+    if (logo) {
+      const logoHeight = (28 * logo.naturalHeight) / logo.naturalWidth;
+      ctx.drawImage(logo, x + 20, y + 44 - logoHeight / 2, 28, logoHeight);
+    } else {
+      ctx.textAlign = "center";
+      write(
+        id === "shein" ? "S" : marketplace.short,
+        x + 34,
+        y + 50,
+        17,
+        800,
+        marketplace.textColor,
+        32,
+      );
+      ctx.textAlign = "left";
+    }
+
+    const textX = x + 66;
+    const textWidth = cardWidth - 80;
+    const valueColor = result.complete
+      ? result.profit >= 0
+        ? dark
+          ? "#65dcb7"
+          : "#14775d"
+        : dark
+          ? "#ff9aa7"
+          : "#b63e4f"
+      : dark
+        ? "#f0c678"
+        : "#85601d";
+    write(
+      marketplace.name,
+      textX,
+      y + 25,
+      13,
+      750,
+      dark ? "#aab4c4" : "#6b7484",
+      textWidth,
+    );
+    write(
+      result.complete ? formatMoney(result.profit) : "Configurar",
+      textX,
+      y + 48,
+      20,
+      850,
+      valueColor,
+      textWidth,
+    );
+    write(
+      result.complete
+        ? `${formatPercent(result.margin)} margem`
+        : result.missing[0] || "",
+      textX,
+      y + 68,
+      13,
+      400,
+      dark ? "#aab4c4" : "#626e80",
+      textWidth,
+    );
   });
-
-  write(
-    "Taxas e custos seguem os valores configurados na calculadora.",
-    padding,
-    canvas.height - 22,
-    {
-      size: 16,
-      color: "#52617b",
-    },
-  );
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {

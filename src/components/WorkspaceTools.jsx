@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import ComparisonExport from "./ComparisonExport";
 
 export default function WorkspaceTools({
   scenarios,
@@ -20,6 +21,8 @@ export default function WorkspaceTools({
   onImport,
   canInstall,
   onInstall,
+  computed,
+  marketplaces,
 }) {
   const [productName, setProductName] = useState("");
   const [tariffName, setTariffName] = useState("");
@@ -41,13 +44,13 @@ export default function WorkspaceTools({
     event.target.value = "";
   };
 
-  return (
+  const library = (
     <details className="workspace-tools">
       <summary>
         <span>
           <i className="bi bi-collection" /> Biblioteca e ferramentas
         </span>
-        <small>Perfis, cenários e exportação</small>
+        <small>Perfis e cenários</small>
       </summary>
       <div className="tools-grid">
         <section className="tool-section">
@@ -190,63 +193,71 @@ export default function WorkspaceTools({
             ))}
           </div>
         </section>
-
-        <section className="tool-section export-section">
-          <h3>
-            <i className="bi bi-download" /> Exportar e instalar
-          </h3>
-          <div className="export-actions">
-            <button
-              className="btn btn-outline-primary"
-              type="button"
-              onClick={onExportJson}
-            >
-              <i className="bi bi-filetype-json" /> Backup
-            </button>
-            <button
-              className="btn btn-outline-primary"
-              type="button"
-              onClick={onExportCsv}
-            >
-              <i className="bi bi-filetype-csv" /> CSV
-            </button>
-            <button
-              className="btn btn-outline-primary"
-              type="button"
-              onClick={() => window.print()}
-            >
-              <i className="bi bi-file-earmark-pdf" /> PDF
-            </button>
-            <button
-              className="btn btn-outline-primary"
-              type="button"
-              onClick={() => fileRef.current?.click()}
-            >
-              <i className="bi bi-upload" /> Importar
-            </button>
-            {canInstall && (
-              <button
-                className="btn btn-primary"
-                type="button"
-                onClick={onInstall}
-              >
-                <i className="bi bi-phone" /> Instalar app
-              </button>
-            )}
-          </div>
-          <input
-            ref={fileRef}
-            className="visually-hidden"
-            type="file"
-            accept="application/json,.json"
-            onChange={importFile}
-          />
-          <small>
-            O backup inclui dados, perfis e cenários. “PDF” abre a impressão
-            otimizada.
-          </small>
-        </section>
       </div>
     </details>
+  );
+
+  return (
+    <>
+      <section
+        className="tool-section export-section workspace-exports d-print-none"
+        aria-labelledby="workspace-exports-title"
+      >
+        <h3 id="workspace-exports-title">
+          <i className="bi bi-download" /> Exportar e instalar
+        </h3>
+        <ComparisonExport computed={computed} marketplaces={marketplaces}>
+          <button
+            className="btn btn-outline-primary"
+            type="button"
+            onClick={onExportJson}
+          >
+            <i className="bi bi-filetype-json" /> Backup
+          </button>
+          <button
+            className="btn btn-outline-primary"
+            type="button"
+            onClick={onExportCsv}
+          >
+            <i className="bi bi-filetype-csv" /> CSV
+          </button>
+          <button
+            className="btn btn-outline-primary"
+            type="button"
+            onClick={() => window.print()}
+          >
+            <i className="bi bi-file-earmark-pdf" /> PDF
+          </button>
+          <button
+            className="btn btn-outline-primary"
+            type="button"
+            onClick={() => fileRef.current?.click()}
+          >
+            <i className="bi bi-upload" /> Importar
+          </button>
+          {canInstall && (
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={onInstall}
+            >
+              <i className="bi bi-phone" /> Instalar app
+            </button>
+          )}
+        </ComparisonExport>
+        <input
+          ref={fileRef}
+          className="visually-hidden"
+          type="file"
+          accept="application/json,.json"
+          onChange={importFile}
+        />
+        <small>
+          O backup inclui dados, perfis e cenários. “PDF” abre a impressão
+          otimizada.
+        </small>
+      </section>
+      {library}
+    </>
   );
 }

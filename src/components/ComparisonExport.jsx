@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { createComparisonImage } from "../services/comparisonImage";
 
-export default function ComparisonExport({ computed, marketplaces, product }) {
+export default function ComparisonExport({ computed, marketplaces, children }) {
   const [report, setReport] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [shareFailed, setShareFailed] = useState(false);
   const current = report?.computed === computed ? report : null;
+  const hasPrice = Object.values(computed).some(
+    ({ result }) => result.price > 0,
+  );
   const canShare =
     current &&
     typeof navigator.share === "function" &&
@@ -25,7 +28,6 @@ export default function ComparisonExport({ computed, marketplaces, product }) {
       const file = await createComparisonImage({
         computed,
         marketplaces,
-        product,
       });
       setReport({ file, computed, url: URL.createObjectURL(file) });
     } catch {
@@ -47,16 +49,22 @@ export default function ComparisonExport({ computed, marketplaces, product }) {
 
   return (
     <div className="comparison-export d-print-none">
-      {!current && (
+      <div className="export-actions">
+        {children}
         <button
-          className="btn btn-soft"
+          className="btn btn-outline-primary"
           type="button"
           onClick={prepareImage}
-          disabled={busy}
+          disabled={busy || !hasPrice}
         >
           <i className="bi bi-image" aria-hidden="true" />{" "}
           {busy ? "Gerando imagem…" : "Exportar imagem"}
         </button>
+      </div>
+      {!hasPrice && (
+        <p className="comparison-export-hint">
+          Informe o preço de venda para gerar a imagem.
+        </p>
       )}
       {error && (
         <p className="mb-0" role="alert">
@@ -64,7 +72,7 @@ export default function ComparisonExport({ computed, marketplaces, product }) {
         </p>
       )}
       {current && (
-        <section aria-label="Exportação do comparativo">
+        <section className="mt-3" aria-label="Exportação do comparativo">
           <div className="d-flex flex-wrap gap-2 align-items-center">
             <a
               className="btn btn-primary"
@@ -105,7 +113,7 @@ export default function ComparisonExport({ computed, marketplaces, product }) {
             <img
               className="comparison-export-preview"
               src={current.url}
-              alt="Comparativo de preços, margens e custos das quatro lojas."
+              alt="Quatro cards com o lucro e a margem de cada marketplace."
             />
           </details>
         </section>

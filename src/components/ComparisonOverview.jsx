@@ -1,13 +1,11 @@
 import { formatMoney, formatPercent } from "../utils/money";
 import MarketplaceLogo from "./MarketplaceLogo";
-import ComparisonExport from "./ComparisonExport";
 
 export default function ComparisonOverview({
   computed,
   marketplaces,
   activeChannel,
   onSelect,
-  product,
 }) {
   return (
     <section className="comparison-overview" aria-labelledby="comparison-title">
@@ -48,13 +46,6 @@ export default function ComparisonOverview({
           );
         })}
       </div>
-      {Object.values(computed).some(({ result }) => result.price > 0) && (
-        <ComparisonExport
-          computed={computed}
-          marketplaces={marketplaces}
-          product={product}
-        />
-      )}
     </section>
   );
 }
