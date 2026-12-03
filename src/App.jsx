@@ -357,6 +357,7 @@ export default function App() {
           marketplaces={MARKETPLACES}
           activeChannel={activeChannel}
           onSelect={setActiveChannel}
+          product={data.common.product}
         />
 
         <WorkspaceTools

@@ -2,6 +2,27 @@
   min-height: 100vh;
   background: #f4f6fa;
 }
+
+.comparison-export {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.comparison-export-hint {
+  margin: 0.65rem 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.comparison-export-preview {
+  display: block;
+  width: min(100%, 44rem);
+  height: auto;
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
 .topbar {
   position: sticky;
   top: 0;

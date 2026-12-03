@@ -133,6 +133,11 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   const ownTotal = ownCosts.reduce((sum, [, value]) => sum + value, 0);
   const profit = payout - ownTotal;
   const margin = revenue > 0 ? (profit / revenue) * 100 : 0;
+  const roiBase =
+    toCents(common.productCost) +
+    toCents(common.packaging) +
+    toCents(config.outsideCosts);
+  const roi = roiBase > 0 ? (profit / roiBase) * 100 : null;
 
   return {
     channelId,
@@ -149,6 +154,7 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     ownTotal,
     profit,
     margin,
+    roi,
     band: rule.band,
     effectiveCommission: rule.commission,
     effectiveFixedFee: rule.fixedFee,

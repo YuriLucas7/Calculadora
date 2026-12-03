@@ -31,14 +31,6 @@ export default function FocusResult({
     : result.profit >= 0
       ? "positive"
       : "negative";
-  const roiBase = result.ownCosts
-    .filter(([label]) =>
-      ["Custo do produto/kit", "Embalagem", "Custos pagos fora"].includes(
-        label,
-      ),
-    )
-    .reduce((sum, [, value]) => sum + value, 0);
-  const roi = roiBase > 0 ? (result.profit / roiBase) * 100 : 0;
   const deductions = [...result.marketplaceFees, ...result.ownCosts].filter(
     ([, value]) => value !== 0,
   );
@@ -146,7 +138,9 @@ export default function FocusResult({
           <div className="metric-side">
             <span>ROI</span>
             <strong>
-              {result.complete && roiBase > 0 ? formatPercent(roi) : "—"}
+              {result.complete && result.roi != null
+                ? formatPercent(result.roi)
+                : "—"}
             </strong>
           </div>
         </div>
