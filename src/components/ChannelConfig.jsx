@@ -42,6 +42,7 @@ export default function ChannelConfig({
 
   return (
     <details
+      id="active-channel-rules"
       className="channel-config"
       open={mode === "advanced" ? true : undefined}
     >

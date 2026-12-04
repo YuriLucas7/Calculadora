@@ -1,3 +1,5 @@
+export const SHEIN_SFS_FEE = 3;
+
 export const MARKETPLACES = {
   mercadoLivre: {
     name: "Mercado Livre",
@@ -36,7 +38,13 @@ export const MARKETPLACES = {
     color: "#000000",
     textColor: "#fff",
     verified: true,
-    defaults: { commission: 20, fixedFee: 0, shippingProgram: 0 },
+    defaults: {
+      commission: 20,
+      fixedFee: 0,
+      shippingProgram: 0,
+      sheinFulfillment: "own",
+      sheinSfsFee: SHEIN_SFS_FEE,
+    },
     note: "20% em vestuário feminino; altere para 18% nas demais categorias.",
   },
   shopee: {
@@ -79,6 +87,14 @@ export const SOURCE_LINKS = [
     url: "https://m.shein.com/br/About-US-a-1420.html",
     effective: "20% desde 22/10/2025; 18% desde 01/03/2026",
     detail: "20% para vestuário feminino e 18% para demais categorias.",
+  },
+  {
+    marketplace: "SHEIN",
+    title: "Serviço de Fulfillment da SHEIN (SFS)",
+    url: "https://seller-br.shein.com/sfs/",
+    effective: "consultado em 04/12/2026",
+    detail:
+      "Taxa operacional publicada de R$ 3 por item vendido. Armazenagem e frete ao armazém podem gerar cobranças adicionais.",
   },
   {
     marketplace: "Shopee",

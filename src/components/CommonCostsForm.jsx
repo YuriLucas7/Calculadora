@@ -1,6 +1,12 @@
 import FormField, { MoneyInput } from "./FormField";
+import { formatMoney } from "../utils/money";
 
-export default function CommonCostsForm({ values, onChange, mode }) {
+export default function CommonCostsForm({
+  values,
+  onChange,
+  mode,
+  extraCosts,
+}) {
   const set = (field) => (event) => onChange(field, event.target.value);
   return (
     <section className="input-panel" aria-labelledby="common-title">
@@ -79,6 +85,7 @@ export default function CommonCostsForm({ values, onChange, mode }) {
       </div>
 
       <details
+        id="common-extra-costs"
         className="extra-costs"
         open={mode === "advanced" ? true : undefined}
       >
@@ -86,7 +93,11 @@ export default function CommonCostsForm({ values, onChange, mode }) {
           <span>
             <i className="bi bi-sliders2" /> Outros custos e meta
           </span>
-          <small>Opcional</small>
+          <small>
+            {extraCosts > 0
+              ? `${formatMoney(extraCosts)} em custos extras`
+              : "Opcional"}
+          </small>
         </summary>
         <div className="extra-grid">
           <FormField

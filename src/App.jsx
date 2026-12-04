@@ -13,6 +13,7 @@ import {
   detectPriceCliff,
   findMinimumPrice,
   getPriceBoundaries,
+  suggestCommercialPrice,
 } from "./services/pricingEngine";
 
 const emptyChannel = (defaults) => ({
@@ -138,7 +139,13 @@ export default function App() {
                 detectPriceCliff(channelId, data.common, config, price),
               )
               .find(Boolean) || null;
-          return [channelId, { result, breakEven, target, cliff }];
+          const suggested = suggestCommercialPrice(
+            channelId,
+            data.common,
+            config,
+            target,
+          );
+          return [channelId, { result, breakEven, target, suggested, cliff }];
         }),
       ),
     [data],
@@ -333,6 +340,7 @@ export default function App() {
             values={data.common}
             onChange={updateCommon}
             mode={mode}
+            extraCosts={computed[activeChannel].result.costSummary.commonExtras}
           />
           <FocusResult
             channelId={activeChannel}

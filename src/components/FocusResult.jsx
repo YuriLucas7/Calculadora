@@ -4,12 +4,17 @@ import MarketplaceLogo from "./MarketplaceLogo";
 import MercadoLivreQuickControls from "./MercadoLivreQuickControls";
 import TikTokShippingQuickControl from "./TikTokShippingQuickControl";
 import PriceSimulator from "./PriceSimulator";
+import PayoutComparison from "./PayoutComparison";
+import SheinFulfillmentControl from "./SheinFulfillmentControl";
 import { formatMoney, formatPercent } from "../utils/money";
 
-const commercialPrice = (cents) => {
-  if (!cents) return null;
-  return Math.ceil((cents + 10) / 100) * 100 - 10;
-};
+function openSettings(id) {
+  const details = document.getElementById(id);
+  if (!details) return;
+  details.open = true;
+  details.querySelector("summary")?.focus({ preventScroll: true });
+  details.scrollIntoView({ block: "nearest" });
+}
 
 export default function FocusResult({
   channelId,
@@ -17,6 +22,7 @@ export default function FocusResult({
   result,
   breakEven,
   target,
+  suggested,
   cliff,
   values,
   onChange,
@@ -35,6 +41,8 @@ export default function FocusResult({
     ([, value]) => value !== 0,
   );
   const isManualChannel = !marketplace.verified;
+  const { productAndPackaging, tax, commonExtras, outsideCosts } =
+    result.costSummary;
   const zeroRates = [
     result.effectiveCommission === 0 ? "comissão de 0%" : null,
     result.effectiveFixedFee === 0 ? "tarifa fixa de R$ 0,00" : null,
@@ -84,7 +92,15 @@ export default function FocusResult({
             <i className="bi bi-info-circle" />
             <span>
               Cálculo ativo usando <strong>{zeroRates.join(" e ")}</strong>.
-              Ajuste nas regras do canal se sua conta cobrar esses valores.
+              {channelId === "shopee" &&
+                " O lucro pode ficar acima do real se houver cobranças na sua conta."}{" "}
+              <button
+                className="btn btn-link p-0"
+                type="button"
+                onClick={() => openSettings("active-channel-rules")}
+              >
+                Conferir taxas
+              </button>
             </span>
           </div>
         )}
@@ -109,6 +125,14 @@ export default function FocusResult({
 
         {channelId === "tiktok" && (
           <TikTokShippingQuickControl
+            values={values}
+            result={result}
+            onChange={onChange}
+          />
+        )}
+
+        {channelId === "shein" && (
+          <SheinFulfillmentControl
             values={values}
             result={result}
             onChange={onChange}
@@ -145,6 +169,48 @@ export default function FocusResult({
           </div>
         </div>
 
+        {result.complete && (
+          <div
+            className="cost-snapshot"
+            aria-label="Custos descontados depois do repasse"
+          >
+            <div>
+              <span>Produto e embalagem</span>
+              <strong>{formatMoney(productAndPackaging)}</strong>
+            </div>
+            <div>
+              <span>Imposto</span>
+              <strong>{formatMoney(tax)}</strong>
+            </div>
+            <div>
+              <span>Custos extras</span>
+              <strong>{formatMoney(commonExtras + outsideCosts)}</strong>
+            </div>
+            {(commonExtras > 0 || outsideCosts > 0) && (
+              <div className="cost-snapshot-actions d-print-none">
+                {commonExtras > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-link p-0"
+                    onClick={() => openSettings("common-extra-costs")}
+                  >
+                    Editar outros custos
+                  </button>
+                )}
+                {outsideCosts > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-link p-0"
+                    onClick={() => openSettings("active-channel-rules")}
+                  >
+                    Editar custos pagos fora
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="quick-metrics">
           <div>
             <span>Repasse estimado</span>
@@ -160,18 +226,32 @@ export default function FocusResult({
           </div>
           <div className="recommended">
             <span>Preço sugerido</span>
-            <strong>
-              {result.complete && target
-                ? formatMoney(commercialPrice(target.price))
-                : "—"}
-            </strong>
+            <strong>{suggested ? formatMoney(suggested.price) : "—"}</strong>
             <small>
-              {target
-                ? `mínimo exato ${formatMoney(target.price)}`
+              {suggested
+                ? `${formatPercent(suggested.margin)} de margem · ${formatMoney(suggested.profit)} de lucro`
                 : "para atingir sua meta"}
             </small>
+            {suggested && suggested.price !== target.price && (
+              <small>Mínimo exato {formatMoney(target.price)}</small>
+            )}
+            {suggested &&
+              suggested.price === target.price &&
+              suggested.price % 100 !== 90 && (
+                <small>
+                  Preço mínimo mantido após conferir as tarifas e a meta.
+                </small>
+              )}
           </div>
         </div>
+
+        {result.complete && (
+          <PayoutComparison
+            key={channelId}
+            payout={result.payout}
+            price={result.price}
+          />
+        )}
 
         {cliff && (
           <div className="cliff-alert">

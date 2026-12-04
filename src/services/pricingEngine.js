@@ -1,4 +1,5 @@
 import { roundCents, toCents } from "../utils/money.js";
+import { SHEIN_SFS_FEE } from "../config/marketplaces.js";
 
 const pct = (base, rate) => roundCents((base * (Number(rate) || 0)) / 100);
 
@@ -111,6 +112,11 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
       freeShippingActive ? toCents(config.sellerShippingCost) : 0,
     ],
   ];
+  const sheinSfsFee =
+    channelId === "shein" && config.sheinFulfillment === "sfs"
+      ? toCents(config.sheinSfsFee ?? SHEIN_SFS_FEE)
+      : 0;
+  if (sheinSfsFee > 0) marketplaceFees.push(["Operação SFS", sheinSfsFee]);
   const marketplaceTotal = marketplaceFees.reduce(
     (sum, [, value]) => sum + value,
     0,
@@ -121,22 +127,25 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
 
   const tax =
     common.taxMode === "value" ? toCents(common.tax) : pct(revenue, common.tax);
+  const productAndPackaging =
+    toCents(common.productCost) + toCents(common.packaging);
+  const operation = toCents(common.operational);
+  const purchaseShipping = toCents(common.purchaseShipping);
+  const lossReserve = pct(revenue, common.lossReserve);
+  const outsideCosts = toCents(config.outsideCosts);
   const ownCosts = [
     ["Custo do produto/kit", toCents(common.productCost)],
     ["Embalagem", toCents(common.packaging)],
-    ["Operação rateada", toCents(common.operational)],
-    ["Frete de compra", toCents(common.purchaseShipping)],
+    ["Operação rateada", operation],
+    ["Frete de compra", purchaseShipping],
     ["Imposto informado", tax],
-    ["Reserva para perdas", pct(revenue, common.lossReserve)],
-    ["Custos pagos fora", toCents(config.outsideCosts)],
+    ["Reserva para perdas", lossReserve],
+    ["Custos pagos fora", outsideCosts],
   ];
   const ownTotal = ownCosts.reduce((sum, [, value]) => sum + value, 0);
   const profit = payout - ownTotal;
   const margin = revenue > 0 ? (profit / revenue) * 100 : 0;
-  const roiBase =
-    toCents(common.productCost) +
-    toCents(common.packaging) +
-    toCents(config.outsideCosts);
+  const roiBase = productAndPackaging + outsideCosts;
   const roi = roiBase > 0 ? (profit / roiBase) * 100 : null;
 
   return {
@@ -152,6 +161,13 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     payout,
     ownCosts,
     ownTotal,
+    costSummary: {
+      productAndPackaging,
+      tax,
+      commonExtras: operation + purchaseShipping + lossReserve,
+      outsideCosts,
+    },
+    sheinSfsFee,
     profit,
     margin,
     roi,
@@ -216,9 +232,23 @@ export function getPriceBoundaries(channelId, config, hardMax = 10000000) {
 }
 
 const meetsTarget = (result, targetType, targetValue) => {
-  if (targetType === "margin") return result.margin >= targetValue;
+  if (!result.complete) return false;
+  if (targetType === "margin")
+    return result.revenue > 0 && result.margin >= targetValue;
   return result.profit >= toCents(targetValue);
 };
+
+export function suggestCommercialPrice(channelId, common, config, target) {
+  if (!target) return null;
+  const commercialPrice = Math.ceil((target.price + 10) / 100) * 100 - 10;
+  if (commercialPrice === target.price) return target;
+
+  const rounded = calculatePricing(channelId, common, config, commercialPrice);
+  const targetValue = Number(common.targetValue) || 0;
+  return meetsTarget(rounded, common.targetType, targetValue)
+    ? rounded
+    : target;
+}
 
 export function findMinimumPrice(
   channelId,

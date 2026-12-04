@@ -5,6 +5,7 @@ import {
   detectPriceCliff,
   findMinimumPrice,
   getPriceBoundaries,
+  suggestCommercialPrice,
 } from "../src/services/pricingEngine.js";
 
 const common = {
@@ -34,6 +35,68 @@ const base = {
   sellerShippingCost: 0,
   outsideCosts: 0,
 };
+
+test("expõe custos extras comuns e por canal sem alterar o repasse", () => {
+  const result = calculatePricing(
+    "tiktok",
+    {
+      ...common,
+      price: 19.49,
+      productCost: 9.49,
+      packaging: 0.3,
+      tax: 4,
+      operational: 10.74,
+    },
+    { ...base, shippingProgram: 6, outsideCosts: 1 },
+  );
+  assert.deepEqual(result.costSummary, {
+    productAndPackaging: 979,
+    tax: 78,
+    commonExtras: 1074,
+    outsideCosts: 100,
+  });
+  assert.equal(result.payout, 1237);
+  assert.equal(result.profit, -994);
+});
+
+test("cobra a operação SFS apenas na SHEIN com fulfillment e permite isenção", () => {
+  const config = { ...base, commission: 20, logisticsFee: 1.5 };
+  const own = calculatePricing("shein", common, config);
+  const sfs = { ...config, sheinFulfillment: "sfs" };
+  const fulfilled = calculatePricing("shein", common, sfs);
+  const exempt = calculatePricing("shein", common, { ...sfs, sheinSfsFee: 0 });
+  assert.equal(own.payout - fulfilled.payout, 300);
+  assert.deepEqual(fulfilled.marketplaceFees.at(-1), ["Operação SFS", 300]);
+  assert.equal(exempt.payout, own.payout);
+  assert.equal(calculatePricing("shopee", common, sfs).sheinSfsFee, 0);
+});
+
+test("mantém o preço mínimo quando o final ,90 aciona o frete e perde a meta", () => {
+  const sale = { ...common, productCost: 78.91, packaging: 0 };
+  const config = { ...base, sellerShippingCost: 15 };
+  const target = findMinimumPrice("mercadoLivre", sale, config);
+  assert.equal(target.price, 7891);
+  assert.ok(calculatePricing("mercadoLivre", sale, config, 7990).profit < 0);
+  assert.equal(
+    suggestCommercialPrice("mercadoLivre", sale, config, target).price,
+    7891,
+  );
+});
+
+test("mostra lucro e margem recalculados no preço comercial que atende a meta", () => {
+  const sale = {
+    ...common,
+    productCost: 10.01,
+    packaging: 0,
+    targetType: "margin",
+    targetValue: 20,
+  };
+  const target = findMinimumPrice("shein", sale, base, "margin", 20);
+  const suggestion = suggestCommercialPrice("shein", sale, base, target);
+  assert.equal(suggestion.price, 1290);
+  assert.equal(suggestion.profit, 289);
+  assert.ok(suggestion.margin >= 20);
+});
 
 test("TikTok R$ 24,90 segue o cenário de referência", () => {
   const result = calculatePricing("tiktok", common, base);

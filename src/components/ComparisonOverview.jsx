@@ -42,6 +42,18 @@ export default function ComparisonOverview({
                   ? `${formatPercent(result.margin)} margem`
                   : result.missing.slice(0, 1).join("")}
               </span>
+              {id === "shopee" &&
+                (result.effectiveCommission === 0 ||
+                  result.effectiveFixedFee === 0) && (
+                  <span className="overview-fee-note">
+                    {result.effectiveCommission === 0 ? "Comissão 0%" : ""}
+                    {result.effectiveCommission === 0 &&
+                    result.effectiveFixedFee === 0
+                      ? " · "
+                      : ""}
+                    {result.effectiveFixedFee === 0 ? "Tarifa R$ 0,00" : ""}
+                  </span>
+                )}
             </button>
           );
         })}
