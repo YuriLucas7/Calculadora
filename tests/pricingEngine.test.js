@@ -154,6 +154,20 @@ test("TikTok ativa por padrão a taxa de envio de 6% com teto de R$ 50", () => {
   assert.equal(capped.effectiveShippingProgram, 5000);
 });
 
+test("TikTok mantém o programa ativo acima de R$ 50 de preço e limita o valor da taxa", () => {
+  const config = { ...base, shippingProgram: 6, shippingProgramCap: 50 };
+  for (const [price, expectedFee] of [
+    [35790, 2147],
+    [83324, 4999],
+    [83325, 5000],
+    [100000, 5000],
+  ]) {
+    const result = calculatePricing("tiktok", common, config, price);
+    assert.equal(result.shippingProgramEnabled, true);
+    assert.equal(result.effectiveShippingProgram, expectedFee);
+  }
+});
+
 test("cupom da loja reduz receita e cupom da plataforma não reduz repasse", () => {
   const seller = calculatePricing(
     "shein",

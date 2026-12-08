@@ -30,7 +30,7 @@ export const MARKETPLACES = {
       shippingProgram: 6,
       shippingProgramCap: 50,
     },
-    note: "Regra por faixa aplicada automaticamente; o Programa da Taxa de Envio começa ativo em 6%, limitado a R$ 50,00.",
+    note: "A comissão segue a faixa de preço. O Programa da Taxa de Envio começa ativo em 6%, com cobrança máxima de R$ 50 por item.",
   },
   shein: {
     name: "SHEIN",
@@ -77,9 +77,10 @@ export const SOURCE_LINKS = [
   {
     marketplace: "TikTok Shop",
     title: "Programa de Taxas de Envio",
-    url: "https://seller-br.tiktok.com/university/essay?knowledge_id=5665577566734097",
-    effective: "consultado em 01/12/2026",
-    detail: "6% sobre o preço antes do subsídio, limitado a R$ 50 por produto.",
+    url: "https://seller-br.tiktok.com/university/essay?default_language=pt-BR&knowledge_id=5665577566734097",
+    effective: "consultado em 08/12/2026",
+    detail:
+      "A taxa de 6% usa o preço após desconto da loja e antes de subsídios da plataforma. A cobrança máxima é de R$ 50 por item.",
   },
   {
     marketplace: "SHEIN",

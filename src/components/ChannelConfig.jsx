@@ -272,13 +272,14 @@ export default function ChannelConfig({
             onChange={set("shippingProgram")}
           />
           <FormField
-            label="Teto do programa"
+            label="Taxa máxima do programa"
             type="number"
             min="0"
             step="0.01"
             suffix="R$"
             value={values.shippingProgramCap}
             onChange={set("shippingProgramCap")}
+            hint={isTikTok ? "Limite da cobrança por item vendido." : undefined}
           />
           <FormField
             label="Afiliado"

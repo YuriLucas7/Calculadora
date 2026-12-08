@@ -1,11 +1,11 @@
+import { formatMoney, toCents } from "../utils/money";
+
 export default function TikTokShippingQuickControl({
   values,
   result,
   onChange,
 }) {
   const rate = Number(values.shippingProgram) || 0;
-  const cap = Number(values.shippingProgramCap) || 0;
-
   return (
     <section
       className="tiktok-quick-controls"
@@ -17,16 +17,20 @@ export default function TikTokShippingQuickControl({
         </span>
         <span className="tiktok-toggle-copy">
           <small>Programa da Taxa de Envio</small>
-          <strong>
+          <strong aria-live="polite">
             {result.shippingProgramEnabled ? "Ativo" : "Desativado"}
-            {result.shippingProgramEnabled && (
-              <>
-                {` · +${rate.toLocaleString("pt-BR")}%`}
-                {cap > 0 &&
-                  ` (teto R$ ${cap.toLocaleString("pt-BR", { minimumFractionDigits: 2 })})`}
-              </>
-            )}
+            {result.shippingProgramEnabled &&
+              ` · Taxa nesta venda: ${result.price > 0 ? formatMoney(result.effectiveShippingProgram) : "—"}`}
           </strong>
+          {result.shippingProgramEnabled && (
+            <small>
+              {rate.toLocaleString("pt-BR")}% do valor do produto após descontos
+              da loja
+              {values.shippingProgramCap
+                ? ` · máximo de ${formatMoney(toCents(values.shippingProgramCap))} de taxa por item`
+                : ""}
+            </small>
+          )}
         </span>
         <span className="form-check form-switch m-0">
           <input
