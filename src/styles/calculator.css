@@ -608,7 +608,8 @@
 }
 
 .cost-snapshot,
-.shein-fulfillment {
+.shein-fulfillment,
+.shopee-quick-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   align-items: start;
@@ -618,6 +619,10 @@
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   background: var(--surface);
+}
+
+.shopee-control-wide {
+  grid-column: 1 / -1;
 }
 
 .cost-snapshot > div > span {

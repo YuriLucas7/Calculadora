@@ -60,11 +60,11 @@ Descontos financiados pela plataforma são apresentados como informação, mas n
 
 ### Shopee
 
-- Comissão e tarifa fixa começam em zero.
-- É possível cadastrar faixas de preço com percentuais e tarifas diferentes.
+- A tabela de referência aplica comissão e tarifa por item conforme a faixa de preço e o tipo de vendedor. Confira os valores no extrato da sua conta.
+- O modo manual permite informar comissão, tarifa por item e faixas personalizadas. Contas com tarifas já informadas continuam no modo manual.
 - A tarifa principal usa o valor dos produtos após cupons financiados pela loja, sem incluir o frete pago pelo comprador.
 - A comissão extra de afiliado usa o valor líquido após descontos, cupons e incentivos informados.
-- Se nenhuma taxa for informada, a aplicação calcula normalmente e avisa que está utilizando zero.
+- Frete personalizado representa a parte descontada do vendedor. O teto de comissão pode ser informado se a conta tiver esse limite.
 
 As regras configuradas na conta do vendedor devem prevalecer sobre os valores iniciais da aplicação.
 

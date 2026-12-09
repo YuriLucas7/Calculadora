@@ -54,7 +54,7 @@ export const MARKETPLACES = {
     textColor: "#fff",
     verified: false,
     defaults: { commission: 0, fixedFee: 0, shippingProgram: 0 },
-    note: "Começa com taxas 0 para permitir a comparação. Ajuste conforme sua conta; a comissão extra de afiliado usa o valor líquido após descontos e cupons.",
+    note: "A tabela de referência simula uma unidade vendida. Use as tarifas do seu extrato se tiver condições diferentes. Inclua a parcela de frete assumida pela loja quando houver.",
   },
 };
 
@@ -96,6 +96,14 @@ export const SOURCE_LINKS = [
     effective: "consultado em 04/12/2026",
     detail:
       "Taxa operacional publicada de R$ 3 por item vendido. Armazenagem e frete ao armazém podem gerar cobranças adicionais.",
+  },
+  {
+    marketplace: "Shopee",
+    title: "Tabela de comissão para CNPJ e CPF",
+    url: "https://seller.shopee.com.br/edu/article/26839",
+    effective: "confira na Central do Vendedor",
+    detail:
+      "Confira as faixas vigentes, a taxa por item e o adicional do CPF conforme sua conta.",
   },
   {
     marketplace: "Shopee",

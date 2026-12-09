@@ -99,7 +99,7 @@ export default function DiagnosticsPanel({
             </strong>
           </div>
           <div>
-            <span>Lucro líquido</span>
+            <span>Lucro líquido (repasse menos custos próprios)</span>
             <strong>
               {formatMoney(result.payout)} − {formatMoney(result.ownTotal)} ={" "}
               {formatMoney(result.profit)}
@@ -108,13 +108,17 @@ export default function DiagnosticsPanel({
           <div>
             <span>Margem</span>
             <strong>
-              {formatMoney(result.profit)} ÷ {formatMoney(result.revenue)} ={" "}
+              {result.channelId === "shopee"
+                ? "Lucro antes do arredondamento ÷ receita = "
+                : `${formatMoney(result.profit)} ÷ ${formatMoney(result.revenue)} = `}
               {formatPercent(result.margin)}
             </strong>
           </div>
           <p>
-            Valores percentuais são arredondados individualmente para centavos
-            antes da soma. Meta atual:{" "}
+            {result.channelId === "shopee"
+              ? "Margem e ROI usam valores antes do arredondamento. Repasse e custos são calculados em centavos."
+              : "Valores percentuais são arredondados individualmente para centavos antes da soma."}{" "}
+            Meta atual:{" "}
             {common.targetType === "margin"
               ? `${common.targetValue || 0}%`
               : formatMoney(

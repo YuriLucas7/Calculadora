@@ -1,7 +1,13 @@
 import { roundCents, toCents } from "../utils/money.js";
 import { SHEIN_SFS_FEE } from "../config/marketplaces.js";
+import {
+  resolveShopeePreset,
+  shopeePresetBoundaries,
+  usesShopeePreset,
+} from "./shopeeRules.js";
 
-const pct = (base, rate) => roundCents((base * (Number(rate) || 0)) / 100);
+const rawPct = (base, rate) => (base * (Number(rate) || 0)) / 100;
+const pct = (base, rate) => roundCents(rawPct(base, rate));
 
 const discountValue = (price, rate, amount) =>
   Math.min(price, pct(price, rate) + toCents(amount));
@@ -33,6 +39,9 @@ export function resolveChannelRule(channelId, priceCents, config) {
       : { commission: 6, fixedFee: 600, band: "R$ 50 ou mais", matched: true };
   }
 
+  if (channelId === "shopee" && usesShopeePreset(config)) {
+    return resolveShopeePreset(priceCents, config);
+  }
   if (channelId === "shopee" && Array.isArray(config.bands)) {
     const found = config.bands.find((band) => {
       const min = toCents(band.min);
@@ -65,7 +74,6 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   if (!common.productCost && common.productCost !== 0)
     missing.push("custo do produto");
   if (!price) missing.push("preço anunciado");
-  const hasShopeeBands = channelId === "shopee" && config.bands?.length > 0;
 
   const sellerDiscount = discountValue(
     price,
@@ -79,9 +87,15 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   );
   const revenue = Math.max(0, price - sellerDiscount);
   const rule = resolveChannelRule(channelId, revenue, config);
-  if (hasShopeeBands && !rule.matched)
-    missing.push("faixa Shopee aplicável ao preço");
-  const commission = pct(revenue, rule.commission);
+  if (!rule.matched)
+    missing.push(rule.missingRule ?? "faixa Shopee aplicável ao preço");
+  const shopeeCommissionCap =
+    channelId === "shopee" ? toCents(config.shopeeCommissionCap) : 0;
+  const rawCommission = rawPct(revenue, rule.commission);
+  const commission =
+    shopeeCommissionCap > 0
+      ? Math.min(rawCommission, shopeeCommissionCap)
+      : rawCommission;
   const affiliateBase =
     channelId === "shopee" ? Math.max(0, revenue - platformDiscount) : revenue;
   const mandatoryFreeShipping = channelId === "mercadoLivre" && price >= 7900;
@@ -90,21 +104,21 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   const shippingProgramEnabled =
     channelId !== "tiktok" || config.shippingProgramEnabled !== false;
   const shippingProgramRaw = shippingProgramEnabled
-    ? pct(revenue, config.shippingProgram)
+    ? rawPct(revenue, config.shippingProgram)
     : 0;
   const shippingProgram = config.shippingProgramCap
     ? Math.min(shippingProgramRaw, toCents(config.shippingProgramCap))
     : shippingProgramRaw;
-  const marketplaceFees = [
+  const rawMarketplaceFees = [
     ["Comissão", commission],
-    ["Tarifa fixa", rule.fixedFee],
+    [channelId === "shopee" ? "Taxa por item" : "Tarifa fixa", rule.fixedFee],
     ["Programa de envio", shippingProgram],
     [
       channelId === "shopee" ? "Afiliado (valor líquido)" : "Afiliado",
-      pct(affiliateBase, config.affiliate),
+      rawPct(affiliateBase, config.affiliate),
     ],
-    ["Campanha/publicidade", pct(revenue, config.campaign)],
-    ["Antecipação", pct(revenue, config.anticipation)],
+    ["Campanha/publicidade", rawPct(revenue, config.campaign)],
+    ["Antecipação", rawPct(revenue, config.anticipation)],
     ["Logística/armazenagem", toCents(config.logisticsFee)],
     ["Outras tarifas no repasse", toCents(config.otherMarketplaceFee)],
     [
@@ -116,7 +130,11 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     channelId === "shein" && config.sheinFulfillment === "sfs"
       ? toCents(config.sheinSfsFee ?? SHEIN_SFS_FEE)
       : 0;
-  if (sheinSfsFee > 0) marketplaceFees.push(["Operação SFS", sheinSfsFee]);
+  if (sheinSfsFee > 0) rawMarketplaceFees.push(["Operação SFS", sheinSfsFee]);
+  const marketplaceFees = rawMarketplaceFees.map(([label, value]) => [
+    label,
+    roundCents(value),
+  ]);
   const marketplaceTotal = marketplaceFees.reduce(
     (sum, [, value]) => sum + value,
     0,
@@ -125,13 +143,17 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     channelId === "mercadoLivre" ? toCents(config.rebate) : 0;
   const payout = revenue - marketplaceTotal + marketplaceCredits;
 
-  const tax =
-    common.taxMode === "value" ? toCents(common.tax) : pct(revenue, common.tax);
+  const rawTax =
+    common.taxMode === "value"
+      ? toCents(common.tax)
+      : rawPct(revenue, common.tax);
+  const tax = roundCents(rawTax);
   const productAndPackaging =
     toCents(common.productCost) + toCents(common.packaging);
   const operation = toCents(common.operational);
   const purchaseShipping = toCents(common.purchaseShipping);
-  const lossReserve = pct(revenue, common.lossReserve);
+  const rawLossReserve = rawPct(revenue, common.lossReserve);
+  const lossReserve = roundCents(rawLossReserve);
   const outsideCosts = toCents(config.outsideCosts);
   const ownCosts = [
     ["Custo do produto/kit", toCents(common.productCost)],
@@ -144,9 +166,18 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
   ];
   const ownTotal = ownCosts.reduce((sum, [, value]) => sum + value, 0);
   const profit = payout - ownTotal;
-  const margin = revenue > 0 ? (profit / revenue) * 100 : 0;
+  // A referência calcula os indicadores com precisão integral; o repasse usa centavos.
+  const indicatorProfit =
+    channelId === "shopee"
+      ? profit +
+        marketplaceTotal -
+        rawMarketplaceFees.reduce((sum, [, value]) => sum + value, 0) +
+        (tax - rawTax) +
+        (lossReserve - rawLossReserve)
+      : profit;
+  const margin = revenue > 0 ? (indicatorProfit / revenue) * 100 : 0;
   const roiBase = productAndPackaging + outsideCosts;
-  const roi = roiBase > 0 ? (profit / roiBase) * 100 : null;
+  const roi = roiBase > 0 ? (indicatorProfit / roiBase) * 100 : null;
 
   return {
     channelId,
@@ -174,8 +205,9 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     band: rule.band,
     effectiveCommission: rule.commission,
     effectiveFixedFee: rule.fixedFee,
+    effectiveShopeeCommissionCap: shopeeCommissionCap,
     shippingProgramEnabled,
-    effectiveShippingProgram: shippingProgram,
+    effectiveShippingProgram: roundCents(shippingProgram),
     mandatoryFreeShipping,
     freeShippingActive,
     missing,
@@ -213,7 +245,12 @@ export function getPriceBoundaries(channelId, config, hardMax = 10000000) {
     const boundary = grossBoundaryForRevenue(config, 5000, hardMax);
     if (boundary) boundaries.push(boundary);
   }
-  if (channelId === "shopee" && Array.isArray(config.bands)) {
+  if (channelId === "shopee" && usesShopeePreset(config)) {
+    for (const threshold of shopeePresetBoundaries(config)) {
+      const boundary = grossBoundaryForRevenue(config, threshold, hardMax);
+      if (boundary) boundaries.push(boundary);
+    }
+  } else if (channelId === "shopee" && Array.isArray(config.bands)) {
     config.bands.forEach((band) => {
       const min = toCents(band.min);
       const max =
@@ -222,7 +259,7 @@ export function getPriceBoundaries(channelId, config, hardMax = 10000000) {
         const boundary = grossBoundaryForRevenue(config, min, hardMax);
         if (boundary) boundaries.push(boundary);
       }
-      if (max) {
+      if (max !== null) {
         const boundary = grossBoundaryForRevenue(config, max + 1, hardMax);
         if (boundary) boundaries.push(boundary);
       }

@@ -7,6 +7,7 @@ import {
   getPriceBoundaries,
   suggestCommercialPrice,
 } from "../src/services/pricingEngine.js";
+import { formatPercent } from "../src/utils/money.js";
 
 const common = {
   productCost: 10,
@@ -35,6 +36,111 @@ const base = {
   sellerShippingCost: 0,
   outsideCosts: 0,
 };
+
+test("Shopee reproduz comissão, taxa, imposto, lucro, margem e ROI do print", () => {
+  const result = calculatePricing(
+    "shopee",
+    { ...common, price: 44.9, productCost: 23, packaging: 0, tax: 4 },
+    {},
+  );
+  assert.equal(result.marketplaceFees[0][1], 898);
+  assert.equal(result.effectiveFixedFee, 450);
+  assert.equal(result.costSummary.tax, 180);
+  assert.equal(result.marketplaceTotal + result.ownTotal, 3828);
+  assert.equal(result.payout, 3142);
+  assert.equal(result.profit, 662);
+  assert.equal(formatPercent(result.margin), "14,75%");
+  assert.equal(result.roi.toFixed(2), "28.80");
+});
+
+test("Shopee aplica as faixas de referência e respeita um teto explícito", () => {
+  const config = { shopeeRateMode: "preset" };
+  for (const [price, rate, fee] of [
+    [898, 20, 449],
+    [900, 20, 450],
+    [7999, 20, 450],
+    [8000, 14, 1600],
+    [9999, 14, 1600],
+    [10000, 14, 2000],
+    [19999, 14, 2000],
+    [20000, 14, 2600],
+  ]) {
+    const result = calculatePricing("shopee", common, config, price);
+    assert.equal(result.effectiveCommission, rate);
+    assert.equal(result.effectiveFixedFee, fee);
+  }
+  assert.deepEqual(
+    getPriceBoundaries("shopee", config),
+    [1, 900, 8000, 10000, 20000],
+  );
+  assert.equal(
+    calculatePricing("shopee", common, config, 100000).marketplaceFees[0][1],
+    14000,
+  );
+  assert.equal(
+    calculatePricing(
+      "shopee",
+      common,
+      { ...config, shopeeCommissionCap: 100 },
+      100000,
+    ).marketplaceFees[0][1],
+    10000,
+  );
+  assert.equal(
+    calculatePricing(
+      "shopee",
+      common,
+      { ...config, sellerDiscountValue: 1 },
+      8000,
+    ).effectiveFixedFee,
+    450,
+  );
+});
+
+test("Shopee distingue CPF com adicional e valida tarifa regressiva por preço", () => {
+  const cpf = { shopeeSellerType: "cpf" };
+  const highVolume = { ...cpf, shopeeCpfHighVolume: true };
+  assert.equal(
+    calculatePricing("shopee", common, cpf, 4490).effectiveFixedFee,
+    450,
+  );
+  assert.equal(
+    calculatePricing("shopee", common, highVolume, 4490).effectiveFixedFee,
+    750,
+  );
+  assert.equal(
+    calculatePricing("shopee", common, highVolume, 1000).complete,
+    false,
+  );
+  const item = {
+    ...highVolume,
+    shopeeCpfLowPrice: { revenue: 1000, fee: 6.5 },
+  };
+  assert.equal(
+    calculatePricing("shopee", common, item, 1000).effectiveFixedFee,
+    650,
+  );
+  assert.equal(calculatePricing("shopee", common, item, 1001).complete, false);
+  assert.ok(getPriceBoundaries("shopee", item).includes(1001));
+});
+
+test("Shopee desconta o frete personalizado e preserva uma configuração manual", () => {
+  const config = {
+    commission: 17,
+    fixedFee: 2,
+    freeShipping: true,
+    sellerShippingCost: 8,
+  };
+  const result = calculatePricing("shopee", common, config, 4490);
+  assert.equal(result.effectiveCommission, 17);
+  assert.equal(result.effectiveFixedFee, 200);
+  assert.equal(result.marketplaceFees.at(-1)[1], 800);
+  assert.equal(
+    calculatePricing("shopee", common, { ...config, freeShipping: false }, 4490)
+      .payout - result.payout,
+    800,
+  );
+});
 
 test("expõe custos extras comuns e por canal sem alterar o repasse", () => {
   const result = calculatePricing(

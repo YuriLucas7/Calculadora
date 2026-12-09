@@ -1,4 +1,5 @@
 import FormField from "./FormField";
+import { usesShopeePreset } from "../services/shopeeRules";
 
 const Row = ({ children }) => <div className="advanced-grid">{children}</div>;
 
@@ -17,27 +18,30 @@ export default function ChannelConfig({
         : event.target.value,
     );
   const isTikTok = channelId === "tiktok";
+  const isShopee = channelId === "shopee";
+  const shopeePreset = isShopee && usesShopeePreset(values);
+  const bands = values.bands ?? [];
   const updateBand = (index, field, value) => {
-    const next = values.bands.map((band, bandIndex) =>
+    const next = bands.map((band, bandIndex) =>
       bandIndex === index ? { ...band, [field]: value } : band,
     );
     onChange("bands", next);
   };
   const addBand = () =>
     onChange("bands", [
-      ...values.bands,
+      ...bands,
       {
         min: 0,
         max: "",
         commission: "",
         fixedFee: "",
-        label: `Faixa ${values.bands.length + 1}`,
+        label: `Faixa ${bands.length + 1}`,
       },
     ]);
   const removeBand = (index) =>
     onChange(
       "bands",
-      values.bands.filter((_, bandIndex) => bandIndex !== index),
+      bands.filter((_, bandIndex) => bandIndex !== index),
     );
 
   return (
@@ -94,28 +98,32 @@ export default function ChannelConfig({
             value={values.priceOverride}
             onChange={set("priceOverride")}
           />
-          <FormField
-            label={
-              channelId === "mercadoLivre" ? "Comissão do Clássico" : "Comissão"
-            }
-            type="number"
-            min="0"
-            step="0.01"
-            suffix="%"
-            disabled={isTikTok}
-            placeholder={isTikTok ? "Automática" : "Não informada"}
-            value={
-              isTikTok ? "" : values.commission === "" ? 0 : values.commission
-            }
-            onChange={set("commission")}
-            hint={
-              isTikTok
-                ? "10% abaixo de R$ 50; 6% a partir de R$ 50."
-                : channelId === "mercadoLivre"
-                  ? "Use a taxa do anúncio Clássico; o adicional Premium é somado automaticamente."
-                  : undefined
-            }
-          />
+          {!shopeePreset && (
+            <FormField
+              label={
+                channelId === "mercadoLivre"
+                  ? "Comissão do Clássico"
+                  : "Comissão"
+              }
+              type="number"
+              min="0"
+              step="0.01"
+              suffix="%"
+              disabled={isTikTok}
+              placeholder={isTikTok ? "Automática" : "Não informada"}
+              value={
+                isTikTok ? "" : values.commission === "" ? 0 : values.commission
+              }
+              onChange={set("commission")}
+              hint={
+                isTikTok
+                  ? "10% abaixo de R$ 50; 6% a partir de R$ 50."
+                  : channelId === "mercadoLivre"
+                    ? "Use a taxa do anúncio Clássico; o adicional Premium é somado automaticamente."
+                    : undefined
+              }
+            />
+          )}
           {channelId === "mercadoLivre" && (
             <FormField
               label="Adicional do Premium"
@@ -128,19 +136,31 @@ export default function ChannelConfig({
               hint="Padrão de 5 pontos percentuais; ajuste conforme sua conta."
             />
           )}
-          <FormField
-            label="Tarifa fixa"
-            type="number"
-            min="0"
-            step="0.01"
-            suffix="R$"
-            disabled={isTikTok}
-            placeholder={isTikTok ? "Automática" : "0,00"}
-            value={isTikTok ? "" : values.fixedFee}
-            onChange={set("fixedFee")}
-          />
+          {!shopeePreset && (
+            <FormField
+              label="Tarifa fixa"
+              type="number"
+              min="0"
+              step="0.01"
+              suffix="R$"
+              disabled={isTikTok}
+              placeholder={isTikTok ? "Automática" : "0,00"}
+              value={isTikTok ? "" : values.fixedFee}
+              onChange={set("fixedFee")}
+            />
+          )}
+          {isShopee && (
+            <FormField
+              label="Teto de comissão (opcional)"
+              type="number"
+              suffix="R$"
+              value={values.shopeeCommissionCap ?? ""}
+              onChange={set("shopeeCommissionCap")}
+              hint="Deixe zero. Informe um teto somente se a sua conta tiver esse limite."
+            />
+          )}
         </Row>
-        {channelId === "shopee" && (
+        {isShopee && !shopeePreset && (
           <div className="bands-editor">
             <div className="subsection-label bands-heading">
               <span>Faixas manuais (opcional)</span>
@@ -152,7 +172,7 @@ export default function ChannelConfig({
                 <i className="bi bi-plus-lg" /> Adicionar faixa
               </button>
             </div>
-            {values.bands.map((band, index) => (
+            {bands.map((band, index) => (
               <div className="band-row" key={`${index}-${band.label}`}>
                 <FormField
                   label="De (R$)"
@@ -192,6 +212,7 @@ export default function ChannelConfig({
                   type="number"
                   min="0"
                   step="0.01"
+                  suffix="R$"
                   value={band.fixedFee}
                   onChange={(event) =>
                     updateBand(index, "fixedFee", event.target.value)
@@ -336,7 +357,7 @@ export default function ChannelConfig({
             onChange={set("outsideCosts")}
           />
         </Row>
-        {channelId !== "mercadoLivre" && (
+        {channelId !== "mercadoLivre" && !isShopee && (
           <div className="shipping-toggle">
             <label className="form-check form-switch">
               <input

@@ -3,6 +3,7 @@ import DiagnosticsPanel from "./DiagnosticsPanel";
 import MarketplaceLogo from "./MarketplaceLogo";
 import MercadoLivreQuickControls from "./MercadoLivreQuickControls";
 import TikTokShippingQuickControl from "./TikTokShippingQuickControl";
+import ShopeeQuickControls from "./ShopeeQuickControls";
 import PriceSimulator from "./PriceSimulator";
 import PayoutComparison from "./PayoutComparison";
 import SheinFulfillmentControl from "./SheinFulfillmentControl";
@@ -83,27 +84,31 @@ export default function FocusResult({
               : result.effectiveCommission === 0 &&
                   result.effectiveFixedFee === 0
                 ? "Taxas atuais: zero"
-                : "Taxas informadas"}
+                : channelId === "shopee"
+                  ? "Confira no extrato"
+                  : "Taxas informadas"}
           </span>
         </header>
 
-        {isManualChannel && zeroRates.length > 0 && (
-          <div className="zero-rate-alert">
-            <i className="bi bi-info-circle" />
-            <span>
-              Cálculo ativo usando <strong>{zeroRates.join(" e ")}</strong>.
-              {channelId === "shopee" &&
-                " O lucro pode ficar acima do real se houver cobranças na sua conta."}{" "}
-              <button
-                className="btn btn-link p-0"
-                type="button"
-                onClick={() => openSettings("active-channel-rules")}
-              >
-                Conferir taxas
-              </button>
-            </span>
-          </div>
-        )}
+        {isManualChannel &&
+          zeroRates.length > 0 &&
+          (channelId !== "shopee" || result.complete) && (
+            <div className="zero-rate-alert">
+              <i className="bi bi-info-circle" />
+              <span>
+                Cálculo ativo usando <strong>{zeroRates.join(" e ")}</strong>.
+                {channelId === "shopee" &&
+                  " O lucro pode ficar acima do real se houver cobranças na sua conta."}{" "}
+                <button
+                  className="btn btn-link p-0"
+                  type="button"
+                  onClick={() => openSettings("active-channel-rules")}
+                >
+                  Conferir taxas
+                </button>
+              </span>
+            </div>
+          )}
 
         {!result.complete && (
           <div className="missing-alert">
@@ -125,6 +130,14 @@ export default function FocusResult({
 
         {channelId === "tiktok" && (
           <TikTokShippingQuickControl
+            values={values}
+            result={result}
+            onChange={onChange}
+          />
+        )}
+
+        {channelId === "shopee" && (
+          <ShopeeQuickControls
             values={values}
             result={result}
             onChange={onChange}
