@@ -16,9 +16,11 @@ function normalizeData(initialState, candidate) {
   const rulesVersion = Number(candidate.rulesVersion) || 0;
   const needsMercadoLivreRateMigration = rulesVersion < 2;
   const needsTikTokShippingMigration = rulesVersion < 3;
+  const needsMercadoLivreFixedFeeMigration = rulesVersion < 4;
   return {
     ...initialState,
     ...candidate,
+    rulesVersion: initialState.rulesVersion,
     common: { ...initialState.common, ...candidate.common },
     channels: Object.fromEntries(
       Object.entries(initialState.channels).map(([id, defaults]) => {
@@ -27,6 +29,11 @@ function normalizeData(initialState, candidate) {
         if (id === "mercadoLivre" && needsMercadoLivreRateMigration) {
           merged.commission = defaults.commission;
           merged.premiumCommissionExtra = defaults.premiumCommissionExtra;
+        }
+        if (id === "mercadoLivre" && needsMercadoLivreFixedFeeMigration) {
+          // Quem já informava uma tarifa fixa continua no modo manual.
+          merged.mlFixedFeeMode =
+            Number(saved.fixedFee) > 0 ? "manual" : "auto";
         }
         if (id === "tiktok" && needsTikTokShippingMigration) {
           merged.shippingProgramEnabled = true;

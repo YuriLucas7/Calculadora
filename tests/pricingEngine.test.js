@@ -179,7 +179,7 @@ test("cobra a operação SFS apenas na SHEIN com fulfillment e permite isenção
 
 test("mantém o preço mínimo quando o final ,90 aciona o frete e perde a meta", () => {
   const sale = { ...common, productCost: 78.91, packaging: 0 };
-  const config = { ...base, sellerShippingCost: 15 };
+  const config = { ...base, mlFixedFeeMode: "manual", sellerShippingCost: 15 };
   const target = findMinimumPrice("mercadoLivre", sale, config);
   assert.equal(target.price, 7891);
   assert.ok(calculatePricing("mercadoLivre", sale, config, 7990).profit < 0);
@@ -459,6 +459,7 @@ test("não confirma Shopee quando o preço cai em lacuna entre faixas", () => {
 test("taxas manuais vazias são calculadas explicitamente como zero", () => {
   const result = calculatePricing("mercadoLivre", common, {
     ...base,
+    mlFixedFeeMode: "manual",
     commission: "",
     fixedFee: "",
   });
@@ -466,4 +467,100 @@ test("taxas manuais vazias são calculadas explicitamente como zero", () => {
   assert.equal(result.effectiveCommission, 0);
   assert.equal(result.effectiveFixedFee, 0);
   assert.equal(result.marketplaceTotal, 0);
+});
+
+test("Mercado Livre aplica o custo fixo automático por faixa abaixo de R$ 79", () => {
+  const config = { ...base, commission: 14 };
+  for (const [price, fee] of [
+    [1000, 500],
+    [1249, 625],
+    [1250, 625],
+    [1899, 625],
+    [1900, 665],
+    [4899, 665],
+    [4900, 775],
+    [7899, 775],
+    [7900, 0],
+  ]) {
+    assert.equal(
+      calculatePricing("mercadoLivre", common, config, price).effectiveFixedFee,
+      fee,
+      `preço ${price}`,
+    );
+  }
+  const boundaries = getPriceBoundaries("mercadoLivre", config);
+  for (const value of [1250, 1900, 4900, 7900])
+    assert.ok(boundaries.includes(value));
+  assert.equal(
+    calculatePricing(
+      "mercadoLivre",
+      common,
+      {
+        ...config,
+        mlFixedFeeMode: "none",
+      },
+      3000,
+    ).effectiveFixedFee,
+    0,
+  );
+  assert.equal(
+    calculatePricing(
+      "mercadoLivre",
+      common,
+      {
+        ...config,
+        mlFixedFeeMode: "manual",
+        fixedFee: 5,
+      },
+      3000,
+    ).effectiveFixedFee,
+    500,
+  );
+});
+
+test("Mercado Livre usa o preço com desconto da loja no frete grátis obrigatório", () => {
+  const config = {
+    ...base,
+    mlFixedFeeMode: "none",
+    sellerDiscountPct: 10,
+    sellerShippingCost: 20,
+  };
+  const discounted = calculatePricing("mercadoLivre", common, config, 7900);
+  assert.equal(discounted.revenue, 7110);
+  assert.equal(discounted.mandatoryFreeShipping, false);
+  assert.equal(discounted.freeShippingActive, false);
+  const boundary = getPriceBoundaries("mercadoLivre", config).at(-1);
+  assert.equal(
+    calculatePricing("mercadoLivre", common, config, boundary)
+      .mandatoryFreeShipping,
+    true,
+  );
+  assert.equal(
+    calculatePricing("mercadoLivre", common, config, boundary - 1)
+      .mandatoryFreeShipping,
+    false,
+  );
+});
+
+test("alerta de mudança de faixa informa o preço onde ela acontece", () => {
+  const config = { ...base, mlFixedFeeMode: "none", sellerShippingCost: 25 };
+  const cliff = detectPriceCliff("mercadoLivre", common, config, 7899);
+  assert.equal(cliff.fromPrice, 7899);
+  assert.equal(cliff.toPrice, 7900);
+  assert.equal(cliff.loss, 2499);
+});
+
+test("margem usa a mesma precisão em todos os canais", () => {
+  const sale = {
+    ...common,
+    price: 44.9,
+    productCost: 23,
+    packaging: 0,
+    tax: 4,
+  };
+  const config = { ...base, commission: 20, fixedFee: 4.5 };
+  const shein = calculatePricing("shein", sale, config);
+  const shopee = calculatePricing("shopee", sale, {});
+  assert.equal(shein.profit, shopee.profit);
+  assert.equal(shein.margin, shopee.margin);
 });

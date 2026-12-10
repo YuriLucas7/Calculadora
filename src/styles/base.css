@@ -60,6 +60,22 @@ a {
   font-weight: 700;
   min-height: 2.75rem;
 }
+.btn-outline-primary {
+  --bs-btn-color: var(--primary);
+  --bs-btn-border-color: var(--border);
+  --bs-btn-bg: var(--surface);
+  --bs-btn-hover-color: var(--primary-dark);
+  --bs-btn-hover-bg: var(--selection);
+  --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-color: var(--primary-dark);
+  --bs-btn-active-bg: var(--selection);
+  --bs-btn-active-border-color: var(--primary);
+  --bs-btn-disabled-color: var(--muted);
+  --bs-btn-disabled-bg: var(--surface-subtle);
+  --bs-btn-disabled-border-color: var(--border);
+  --bs-btn-focus-shadow-rgb: 23, 102, 79;
+  font-size: 0.875rem;
+}
 .btn-primary {
   --bs-btn-bg: var(--primary);
   --bs-btn-border-color: var(--primary);
@@ -84,7 +100,7 @@ a {
 .form-control,
 .form-select {
   min-height: 2.75rem;
-  border-color: #dbe1ea;
+  border-color: var(--border);
   border-radius: 0.7rem;
   color: var(--ink);
 }
@@ -98,19 +114,10 @@ a {
   border-radius: 0.7rem;
 }
 .input-group-text {
-  border-color: #dbe1ea;
-  background: #f8f9fc;
-  color: #637083;
+  border-color: var(--border);
+  background: var(--surface-subtle);
+  color: var(--muted);
   font-weight: 700;
-}
-.eyebrow {
-  display: block;
-  color: var(--primary);
-  font-size: 0.77rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 0.35rem;
 }
 .panel-card {
   background: var(--surface);

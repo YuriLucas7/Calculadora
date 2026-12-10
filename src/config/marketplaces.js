@@ -11,11 +11,12 @@ export const MARKETPLACES = {
       commission: 14,
       premiumCommissionExtra: 5,
       fixedFee: 0,
+      mlFixedFeeMode: "auto",
       shippingProgram: 0,
       listingType: "classico",
       logisticsMode: "Frete por conta do comprador",
     },
-    note: "Usa 14% no Clássico e 19% no Premium como referência editável. A partir de R$ 79,00, o frete grátis é ativado automaticamente.",
+    note: "Usa 14% no Clássico e 19% no Premium como referência editável. Abaixo de R$ 79,00 o custo fixo por unidade é aplicado automaticamente (Flex e envio próprio). A partir de R$ 79,00 com desconto, o frete grátis é ativado automaticamente.",
   },
   tiktok: {
     name: "TikTok Shop",
@@ -66,6 +67,14 @@ export const SOURCE_LINKS = [
     effective: "estrutura consultada; atualização oficial em 03/09/2026",
     detail:
       "Referência inicial de 14% no Clássico e 19% no Premium; a taxa exata varia por categoria e o custo fixo depende da logística.",
+  },
+  {
+    marketplace: "Mercado Livre",
+    title: "Custo fixo por unidade abaixo de R$ 79",
+    url: "https://lucroon.com.br/blog/tarifas-mercado-livre",
+    effective: "regra de 02/03/2026; consultado em 10/12/2026",
+    detail:
+      "Flex e envio próprio: 50% do preço abaixo de R$ 12,50; R$ 6,25 até R$ 18,99; R$ 6,65 até R$ 48,99; R$ 7,75 até R$ 78,99. Coleta, Agência e Full não pagam custo fixo.",
   },
   {
     marketplace: "TikTok Shop",

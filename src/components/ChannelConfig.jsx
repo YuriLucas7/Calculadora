@@ -1,5 +1,6 @@
 import FormField from "./FormField";
 import { usesShopeePreset } from "../services/shopeeRules";
+import { mercadoLivreFixedFeeMode } from "../services/pricingEngine";
 
 const Row = ({ children }) => <div className="advanced-grid">{children}</div>;
 
@@ -136,19 +137,41 @@ export default function ChannelConfig({
               hint="Padrão de 5 pontos percentuais; ajuste conforme sua conta."
             />
           )}
-          {!shopeePreset && (
-            <FormField
-              label="Tarifa fixa"
-              type="number"
-              min="0"
-              step="0.01"
-              suffix="R$"
-              disabled={isTikTok}
-              placeholder={isTikTok ? "Automática" : "0,00"}
-              value={isTikTok ? "" : values.fixedFee}
-              onChange={set("fixedFee")}
-            />
+          {channelId === "mercadoLivre" && (
+            <label className="form-field">
+              <span className="form-label">Custo fixo por unidade</span>
+              <select
+                className="form-select"
+                value={mercadoLivreFixedFeeMode(values)}
+                onChange={set("mlFixedFeeMode")}
+              >
+                <option value="auto">Automático (Flex ou envio próprio)</option>
+                <option value="none">
+                  Sem custo fixo (Coleta, Agência, Full)
+                </option>
+                <option value="manual">Informar manualmente</option>
+              </select>
+              <small className="form-hint">
+                Abaixo de R$ 79: 50% do preço até R$ 12,49; R$ 6,25, R$ 6,65 ou
+                R$ 7,75 nas faixas seguintes.
+              </small>
+            </label>
           )}
+          {!shopeePreset &&
+            (channelId !== "mercadoLivre" ||
+              mercadoLivreFixedFeeMode(values) === "manual") && (
+              <FormField
+                label="Tarifa fixa"
+                type="number"
+                min="0"
+                step="0.01"
+                suffix="R$"
+                disabled={isTikTok}
+                placeholder={isTikTok ? "Automática" : "0,00"}
+                value={isTikTok ? "" : values.fixedFee}
+                onChange={set("fixedFee")}
+              />
+            )}
           {isShopee && (
             <FormField
               label="Teto de comissão (opcional)"

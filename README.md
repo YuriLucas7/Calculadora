@@ -40,7 +40,8 @@ Descontos financiados pela plataforma são apresentados como informação, mas n
 - Utiliza 14% como referência inicial para anúncio Clássico.
 - Utiliza 19% como referência inicial para anúncio Premium.
 - As duas taxas podem ser ajustadas conforme a categoria e as condições da conta.
-- A partir de R$ 79,00, o frete grátis é ativado automaticamente.
+- Abaixo de R$ 79,00, o custo fixo por unidade é aplicado automaticamente para Flex e envio próprio: 50% do preço abaixo de R$ 12,50, R$ 6,25 até R$ 18,99, R$ 6,65 até R$ 48,99 e R$ 7,75 até R$ 78,99. Coleta, Agência e Full podem ser marcados como "sem custo fixo", e o valor também pode ser informado manualmente.
+- A partir de R$ 79,00 (preço já com o desconto da loja), o frete grátis é ativado automaticamente.
 - Quando o frete é pago pela loja, o custo real deve ser informado para entrar no cálculo.
 - Permite informar tarifa fixa, logística, créditos e outras despesas.
 
@@ -76,7 +77,7 @@ As regras configuradas na conta do vendedor devem prevalecer sobre os valores in
 - Layout responsivo construído com Bootstrap.
 - Simulador de preços alternativos.
 - Diagnósticos de custos e alertas de mudança de faixa.
-- Auditoria das fórmulas utilizadas.
+- Auditoria do cálculo sempre visível, com cada valor descontado, a base de cálculo e o percentual sobre a receita.
 - Perfis de produtos e tarifas.
 - Criação, duplicação, renomeação e exclusão de cenários.
 - Backup e restauração em JSON.

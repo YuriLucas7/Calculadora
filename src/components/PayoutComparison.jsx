@@ -7,14 +7,14 @@ export default function PayoutComparison({ payout, price }) {
   const difference = actual === "" ? null : toCents(actual) - payout;
 
   return (
-    <details className="operation-summary d-print-none">
+    <details className="price-simulator d-print-none">
       <summary>
         <span>
           <i className="bi bi-receipt-cutoff" aria-hidden="true" /> Conferir
           repasse com um pedido real
         </span>
       </summary>
-      <div className="summary-body payout-comparison">
+      <div className="payout-comparison">
         <p>
           Use um pedido nas mesmas condições da simulação de{" "}
           {formatMoney(price)}. Informe o repasse do pedido no extrato.

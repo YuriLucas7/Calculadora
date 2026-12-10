@@ -1,7 +1,8 @@
 const formatCurrencyInput = (value) => {
+  // Campo vazio fica vazio: "0,00" daria a impressão de um valor informado.
+  if (value === "" || value == null) return "";
   const amount = Number(value);
   return (Number.isFinite(amount) ? amount : 0).toLocaleString("pt-BR", {
-    minimumIntegerDigits: 2,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -21,6 +22,7 @@ export function MoneyInput({
 
   return (
     <input
+      placeholder="0,00"
       {...props}
       className={className}
       type="text"

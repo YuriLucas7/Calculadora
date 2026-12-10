@@ -1,4 +1,5 @@
 import ChannelConfig from "./ChannelConfig";
+import CostAudit from "./CostAudit";
 import DiagnosticsPanel from "./DiagnosticsPanel";
 import MarketplaceLogo from "./MarketplaceLogo";
 import MercadoLivreQuickControls from "./MercadoLivreQuickControls";
@@ -38,12 +39,7 @@ export default function FocusResult({
     : result.profit >= 0
       ? "positive"
       : "negative";
-  const deductions = [...result.marketplaceFees, ...result.ownCosts].filter(
-    ([, value]) => value !== 0,
-  );
   const isManualChannel = !marketplace.verified;
-  const { productAndPackaging, tax, commonExtras, outsideCosts } =
-    result.costSummary;
   const zeroRates = [
     result.effectiveCommission === 0 ? "comissão de 0%" : null,
     result.effectiveFixedFee === 0 ? "tarifa fixa de R$ 0,00" : null,
@@ -182,48 +178,6 @@ export default function FocusResult({
           />
         )}
 
-        {result.complete && (
-          <div
-            className="cost-snapshot"
-            aria-label="Custos descontados depois do repasse"
-          >
-            <div>
-              <span>Produto e embalagem</span>
-              <strong>{formatMoney(productAndPackaging)}</strong>
-            </div>
-            <div>
-              <span>Imposto</span>
-              <strong>{formatMoney(tax)}</strong>
-            </div>
-            <div>
-              <span>Custos extras</span>
-              <strong>{formatMoney(commonExtras + outsideCosts)}</strong>
-            </div>
-            {(commonExtras > 0 || outsideCosts > 0) && (
-              <div className="cost-snapshot-actions d-print-none">
-                {commonExtras > 0 && (
-                  <button
-                    type="button"
-                    className="btn btn-link p-0"
-                    onClick={() => openSettings("common-extra-costs")}
-                  >
-                    Editar outros custos
-                  </button>
-                )}
-                {outsideCosts > 0 && (
-                  <button
-                    type="button"
-                    className="btn btn-link p-0"
-                    onClick={() => openSettings("active-channel-rules")}
-                  >
-                    Editar custos pagos fora
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
         <div className="quick-metrics">
           <div>
             <span>Sem prejuízo</span>
@@ -254,6 +208,24 @@ export default function FocusResult({
           </div>
         </div>
 
+        {cliff && (
+          <div className="cliff-alert">
+            <i className="bi bi-graph-down-arrow" />
+            <span>
+              Mudança de faixa: de {formatMoney(cliff.fromPrice)} para{" "}
+              {formatMoney(cliff.toPrice)} o lucro cai{" "}
+              <strong>{formatMoney(cliff.loss)}</strong>.
+            </span>
+          </div>
+        )}
+
+        <CostAudit
+          result={result}
+          common={common}
+          onEditCommon={() => openSettings("common-extra-costs")}
+          onEditChannel={() => openSettings("active-channel-rules")}
+        />
+
         {result.complete && (
           <PayoutComparison
             key={channelId}
@@ -262,19 +234,8 @@ export default function FocusResult({
           />
         )}
 
-        {cliff && (
-          <div className="cliff-alert">
-            <i className="bi bi-graph-down-arrow" />
-            <span>
-              Atenção à mudança de faixa: subir R$ 0,01 reduz a sobra em{" "}
-              {formatMoney(cliff.loss)}.
-            </span>
-          </div>
-        )}
-
         <DiagnosticsPanel
           result={result}
-          cliff={cliff}
           target={target}
           common={common}
           bestChannelName={bestChannelName}
@@ -287,41 +248,6 @@ export default function FocusResult({
           result={result}
           target={target}
         />
-
-        <details className="operation-summary">
-          <summary>
-            <span>
-              <i className="bi bi-receipt" /> Ver resumo da operação
-            </span>
-            <strong>
-              {formatMoney(result.marketplaceTotal + result.ownTotal)}
-            </strong>
-          </summary>
-          <div className="summary-body">
-            <div className="summary-line positive-line">
-              <span>Preço após desconto da loja</span>
-              <strong>{formatMoney(result.revenue)}</strong>
-            </div>
-            {result.marketplaceCredits > 0 && (
-              <div className="summary-line credit-line">
-                <span>Rebates / créditos</span>
-                <strong>+ {formatMoney(result.marketplaceCredits)}</strong>
-              </div>
-            )}
-            {deductions.map(([label, value], index) => (
-              <div className="summary-line" key={`${label}-${index}`}>
-                <span>{label}</span>
-                <strong>- {formatMoney(value)}</strong>
-              </div>
-            ))}
-            <div className="summary-line total-line">
-              <span>Lucro líquido</span>
-              <strong>
-                {result.complete ? formatMoney(result.profit) : "—"}
-              </strong>
-            </div>
-          </div>
-        </details>
 
         <ChannelConfig
           channelId={channelId}

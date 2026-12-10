@@ -37,7 +37,7 @@ const emptyChannel = (defaults) => ({
 });
 
 const INITIAL_STATE = {
-  rulesVersion: 3,
+  rulesVersion: 4,
   common: {
     product: "",
     price: "",
@@ -129,16 +129,22 @@ export default function App() {
                 Number(data.common.targetValue) || 0,
               )
             : null;
-          const boundaries = [
+          // Mostra a mudança de faixa mais próxima acima do preço atual (ou a mais próxima abaixo).
+          const cliffs = [
             result.price,
             ...getPriceBoundaries(channelId, config).map((value) => value - 1),
-          ];
+          ]
+            .filter((price) => price > 0)
+            .map((price) =>
+              detectPriceCliff(channelId, data.common, config, price),
+            )
+            .filter(Boolean);
+          const distance = (item) =>
+            item.fromPrice >= result.price
+              ? item.fromPrice - result.price
+              : Number.MAX_SAFE_INTEGER / 2 + (result.price - item.fromPrice);
           const cliff =
-            boundaries
-              .map((price) =>
-                detectPriceCliff(channelId, data.common, config, price),
-              )
-              .find(Boolean) || null;
+            cliffs.sort((a, b) => distance(a) - distance(b))[0] || null;
           const suggested = suggestCommercialPrice(
             channelId,
             data.common,

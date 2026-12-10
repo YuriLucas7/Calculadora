@@ -2,7 +2,6 @@ import { formatMoney, formatPercent } from "../utils/money";
 
 export default function DiagnosticsPanel({
   result,
-  cliff,
   target,
   common,
   bestChannelName,
@@ -34,12 +33,6 @@ export default function DiagnosticsPanel({
       type: "warning",
       icon: "bi-ticket-perforated",
       text: `O desconto da loja reduz a receita em ${formatMoney(result.sellerDiscount)}.`,
-    });
-  if (cliff)
-    diagnostics.push({
-      type: "danger",
-      icon: "bi-graph-down-arrow",
-      text: `Mudança de faixa pode reduzir a sobra em ${formatMoney(cliff.loss)} ao subir R$ 0,01.`,
     });
   if (result.complete && target)
     diagnostics.push({
@@ -74,60 +67,6 @@ export default function DiagnosticsPanel({
           ))}
         </div>
       </section>
-      <details className="audit-card">
-        <summary>
-          <span>
-            <i className="bi bi-calculator" /> Como chegamos ao resultado?
-          </span>
-          <small>Auditoria</small>
-        </summary>
-        <div className="audit-body">
-          <div>
-            <span>Receita considerada</span>
-            <strong>
-              {formatMoney(result.price)} − {formatMoney(result.sellerDiscount)}{" "}
-              = {formatMoney(result.revenue)}
-            </strong>
-          </div>
-          <div>
-            <span>Repasse</span>
-            <strong>
-              {formatMoney(result.revenue)} −{" "}
-              {formatMoney(result.marketplaceTotal)} +{" "}
-              {formatMoney(result.marketplaceCredits)} ={" "}
-              {formatMoney(result.payout)}
-            </strong>
-          </div>
-          <div>
-            <span>Lucro líquido (repasse menos custos próprios)</span>
-            <strong>
-              {formatMoney(result.payout)} − {formatMoney(result.ownTotal)} ={" "}
-              {formatMoney(result.profit)}
-            </strong>
-          </div>
-          <div>
-            <span>Margem</span>
-            <strong>
-              {result.channelId === "shopee"
-                ? "Lucro antes do arredondamento ÷ receita = "
-                : `${formatMoney(result.profit)} ÷ ${formatMoney(result.revenue)} = `}
-              {formatPercent(result.margin)}
-            </strong>
-          </div>
-          <p>
-            {result.channelId === "shopee"
-              ? "Margem e ROI usam valores antes do arredondamento. Repasse e custos são calculados em centavos."
-              : "Valores percentuais são arredondados individualmente para centavos antes da soma."}{" "}
-            Meta atual:{" "}
-            {common.targetType === "margin"
-              ? `${common.targetValue || 0}%`
-              : formatMoney(
-                  Math.round((Number(common.targetValue) || 0) * 100),
-                )}
-            .
-          </p>
-        </div>
-      </details>
     </div>
   );
 }

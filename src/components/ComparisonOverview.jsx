@@ -11,7 +11,6 @@ export default function ComparisonOverview({
     <section className="comparison-overview" aria-labelledby="comparison-title">
       <div className="compact-heading">
         <div>
-          <span className="eyebrow">Visão geral</span>
           <h2 id="comparison-title">Compare os canais</h2>
         </div>
         <small>Clique em um canal para abrir os detalhes.</small>

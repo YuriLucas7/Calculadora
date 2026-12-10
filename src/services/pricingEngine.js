@@ -1,4 +1,4 @@
-import { roundCents, toCents } from "../utils/money.js";
+import { formatMoney, roundCents, toCents } from "../utils/money.js";
 import { SHEIN_SFS_FEE } from "../config/marketplaces.js";
 import {
   resolveShopeePreset,
@@ -6,11 +6,52 @@ import {
   usesShopeePreset,
 } from "./shopeeRules.js";
 
+const pctLabel = (rate) =>
+  `${(Number(rate) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+const ofBase = (rate, base) => `${pctLabel(rate)} de ${formatMoney(base)}`;
+
 const rawPct = (base, rate) => (base * (Number(rate) || 0)) / 100;
 const pct = (base, rate) => roundCents(rawPct(base, rate));
 
 const discountValue = (price, rate, amount) =>
   Math.min(price, pct(price, rate) + toCents(amount));
+
+export const ML_FREE_SHIPPING_THRESHOLD = 7900;
+
+// Custo fixo por unidade do Mercado Livre abaixo de R$ 79 (Flex e envio próprio).
+export const ML_FIXED_FEE_BANDS = [
+  { min: 0, fee: null, band: "abaixo de R$ 12,50" },
+  { min: 1250, fee: 625, band: "R$ 12,50 a R$ 18,99" },
+  { min: 1900, fee: 665, band: "R$ 19 a R$ 48,99" },
+  { min: 4900, fee: 775, band: "R$ 49 a R$ 78,99" },
+  { min: ML_FREE_SHIPPING_THRESHOLD, fee: 0, band: "a partir de R$ 79" },
+];
+
+export function mercadoLivreFixedFeeMode(config) {
+  const mode = config.mlFixedFeeMode;
+  if (mode === "auto" || mode === "none" || mode === "manual") return mode;
+  // Configurações antigas sem modo: uma tarifa já informada continua manual.
+  return Number(config.fixedFee) > 0 ? "manual" : "auto";
+}
+
+export function mercadoLivreAutoFixedFee(revenueCents) {
+  const rule = ML_FIXED_FEE_BANDS.findLast(({ min }) => revenueCents >= min);
+  return rule.fee ?? roundCents(revenueCents / 2);
+}
+
+function mercadoLivreFixedFee(revenueCents, config) {
+  const mode = mercadoLivreFixedFeeMode(config);
+  if (mode === "manual") return toCents(config.fixedFee);
+  if (mode === "none") return 0;
+  return mercadoLivreAutoFixedFee(revenueCents);
+}
+
+function mercadoLivreBandLabel(isPremium, revenueCents, config) {
+  const listing = `Anúncio ${isPremium ? "Premium" : "Clássico"}`;
+  if (mercadoLivreFixedFeeMode(config) !== "auto") return listing;
+  const band = ML_FIXED_FEE_BANDS.findLast(({ min }) => revenueCents >= min);
+  return `${listing} · ${band.band}`;
+}
 
 export function resolveChannelRule(channelId, priceCents, config) {
   const baseCommission = Number(config.commission) || 0;
@@ -26,7 +67,10 @@ export function resolveChannelRule(channelId, priceCents, config) {
       isMercadoLivrePremium && baseCommission > 0
         ? baseCommission + premiumExtra
         : baseCommission,
-    fixedFee: toCents(config.fixedFee),
+    fixedFee:
+      channelId === "mercadoLivre"
+        ? mercadoLivreFixedFee(priceCents, config)
+        : toCents(config.fixedFee),
   };
   if (channelId === "tiktok") {
     return priceCents < 5000
@@ -62,7 +106,7 @@ export function resolveChannelRule(channelId, priceCents, config) {
     ...base,
     band:
       channelId === "mercadoLivre"
-        ? `Anúncio ${isMercadoLivrePremium ? "Premium" : "Clássico"}`
+        ? mercadoLivreBandLabel(isMercadoLivrePremium, priceCents, config)
         : "Regra informada",
     matched: channelId !== "shopee" || !config.bands?.length,
   };
@@ -98,7 +142,9 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
       : rawCommission;
   const affiliateBase =
     channelId === "shopee" ? Math.max(0, revenue - platformDiscount) : revenue;
-  const mandatoryFreeShipping = channelId === "mercadoLivre" && price >= 7900;
+  // O frete grátis obrigatório considera o preço pago pelo comprador, já com o desconto da loja.
+  const mandatoryFreeShipping =
+    channelId === "mercadoLivre" && revenue >= ML_FREE_SHIPPING_THRESHOLD;
   const freeShippingActive =
     Boolean(config.freeShipping) || mandatoryFreeShipping;
   const shippingProgramEnabled =
@@ -111,7 +157,14 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     : shippingProgramRaw;
   const rawMarketplaceFees = [
     ["Comissão", commission],
-    [channelId === "shopee" ? "Taxa por item" : "Tarifa fixa", rule.fixedFee],
+    [
+      channelId === "shopee"
+        ? "Taxa por item"
+        : channelId === "mercadoLivre"
+          ? "Custo fixo"
+          : "Tarifa fixa",
+      rule.fixedFee,
+    ],
     ["Programa de envio", shippingProgram],
     [
       channelId === "shopee" ? "Afiliado (valor líquido)" : "Afiliado",
@@ -139,6 +192,36 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     (sum, [, value]) => sum + value,
     0,
   );
+  const fixedFeeLabel =
+    channelId === "shopee" ? "Taxa por item" : "Tarifa fixa";
+  const notes = {
+    Comissão:
+      ofBase(rule.commission, revenue) +
+      (shopeeCommissionCap > 0 && rawCommission > shopeeCommissionCap
+        ? ` (limitada a ${formatMoney(shopeeCommissionCap)})`
+        : ""),
+    [fixedFeeLabel]:
+      channelId === "mercadoLivre"
+        ? mercadoLivreFixedFeeMode(config) === "manual"
+          ? "Valor informado"
+          : `Faixa ${rule.band.split(" · ")[1] ?? "sem custo fixo"}`
+        : rule.band,
+    "Programa de envio":
+      ofBase(config.shippingProgram, revenue) +
+      (config.shippingProgramCap && shippingProgramRaw > shippingProgram
+        ? ` (máximo ${formatMoney(toCents(config.shippingProgramCap))})`
+        : ""),
+    [channelId === "shopee" ? "Afiliado (valor líquido)" : "Afiliado"]: ofBase(
+      config.affiliate,
+      affiliateBase,
+    ),
+    "Campanha/publicidade": ofBase(config.campaign, revenue),
+    Antecipação: ofBase(config.anticipation, revenue),
+    "Frete pago pela loja": mandatoryFreeShipping
+      ? "Frete grátis obrigatório a partir de R$ 79"
+      : "Frete grátis oferecido pela loja",
+    "Operação SFS": "Taxa operacional do fulfillment SHEIN",
+  };
   const marketplaceCredits =
     channelId === "mercadoLivre" ? toCents(config.rebate) : 0;
   const payout = revenue - marketplaceTotal + marketplaceCredits;
@@ -164,17 +247,22 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     ["Reserva para perdas", lossReserve],
     ["Custos pagos fora", outsideCosts],
   ];
+  Object.assign(notes, {
+    "Imposto informado":
+      common.taxMode === "value"
+        ? "Valor por venda"
+        : ofBase(common.tax, revenue),
+    "Reserva para perdas": ofBase(common.lossReserve, revenue),
+  });
   const ownTotal = ownCosts.reduce((sum, [, value]) => sum + value, 0);
   const profit = payout - ownTotal;
-  // A referência calcula os indicadores com precisão integral; o repasse usa centavos.
+  // Indicadores usam precisão integral (como os simuladores oficiais); repasse e lucro usam centavos.
   const indicatorProfit =
-    channelId === "shopee"
-      ? profit +
-        marketplaceTotal -
-        rawMarketplaceFees.reduce((sum, [, value]) => sum + value, 0) +
-        (tax - rawTax) +
-        (lossReserve - rawLossReserve)
-      : profit;
+    profit +
+    marketplaceTotal -
+    rawMarketplaceFees.reduce((sum, [, value]) => sum + value, 0) +
+    (tax - rawTax) +
+    (lossReserve - rawLossReserve);
   const margin = revenue > 0 ? (indicatorProfit / revenue) * 100 : 0;
   const roiBase = productAndPackaging + outsideCosts;
   const roi = roiBase > 0 ? (indicatorProfit / roiBase) * 100 : null;
@@ -187,6 +275,7 @@ export function calculatePricing(channelId, common, config, candidatePrice) {
     platformDiscount,
     affiliateBase,
     marketplaceFees,
+    notes,
     marketplaceTotal,
     marketplaceCredits,
     payout,
@@ -240,7 +329,16 @@ function grossBoundaryForRevenue(config, targetRevenue, hardMax) {
 
 export function getPriceBoundaries(channelId, config, hardMax = 10000000) {
   const boundaries = [1];
-  if (channelId === "mercadoLivre") boundaries.push(7900);
+  if (channelId === "mercadoLivre") {
+    const thresholds =
+      mercadoLivreFixedFeeMode(config) === "auto"
+        ? ML_FIXED_FEE_BANDS.slice(1).map(({ min }) => min)
+        : [ML_FREE_SHIPPING_THRESHOLD];
+    for (const threshold of thresholds) {
+      const boundary = grossBoundaryForRevenue(config, threshold, hardMax);
+      if (boundary) boundaries.push(boundary);
+    }
+  }
   if (channelId === "tiktok") {
     const boundary = grossBoundaryForRevenue(config, 5000, hardMax);
     if (boundary) boundaries.push(boundary);
@@ -336,6 +434,12 @@ export function detectPriceCliff(channelId, common, config, priceCents) {
   const current = calculatePricing(channelId, common, config, priceCents);
   const next = calculatePricing(channelId, common, config, priceCents + 1);
   return next.profit < current.profit
-    ? { loss: current.profit - next.profit, from: current.band, to: next.band }
+    ? {
+        loss: current.profit - next.profit,
+        from: current.band,
+        to: next.band,
+        fromPrice: priceCents,
+        toPrice: priceCents + 1,
+      }
     : null;
 }
