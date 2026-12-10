@@ -54,7 +54,6 @@ function PlatformLayout() {
         </div>
 
         <nav className="sidebar-nav" aria-label="Navegação principal">
-          <span className="sidebar-label">Ferramentas</span>
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}

@@ -74,3 +74,10 @@ dist/
 .vite/
 *.log
 
+# Impeccable and Codex project setup
+/.agents/skills/impeccable/
+/.codex/hooks.json
+/.impeccable/
+/DESIGN.md
+/PRODUCT.md
+

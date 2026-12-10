@@ -11,13 +11,18 @@ export default function CommonCostsForm({
   return (
     <section className="input-panel" aria-labelledby="common-title">
       <div className="input-heading">
-        <span className="step-icon">
-          <i className="bi bi-bag" />
-        </span>
-        <div>
-          <span className="eyebrow">Dados da venda</span>
-          <h2 id="common-title">Produto e custos</h2>
-        </div>
+        <h2 id="common-title">Produto e custos</h2>
+        <button
+          className="btn btn-sm result-jump"
+          type="button"
+          onClick={() => {
+            const heading = document.getElementById("result-title");
+            heading?.focus({ preventScroll: true });
+            document.getElementById("marketplace-result")?.scrollIntoView();
+          }}
+        >
+          Ver resultado <i className="bi bi-arrow-down" aria-hidden="true" />
+        </button>
       </div>
 
       <div className="essential-fields">

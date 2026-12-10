@@ -50,14 +50,17 @@ export default function FocusResult({
   ].filter(Boolean);
 
   return (
-    <section className="result-panel" aria-labelledby="result-title">
-      <div className="channel-tabs" role="tablist" aria-label="Marketplace">
+    <section
+      id="marketplace-result"
+      className="result-panel"
+      aria-labelledby="result-title"
+    >
+      <div className="channel-tabs" role="group" aria-label="Marketplace">
         {Object.entries(marketplaces).map(([id, item]) => (
           <button
             key={id}
             type="button"
-            role="tab"
-            aria-selected={channelId === id}
+            aria-pressed={channelId === id}
             className={channelId === id ? "active" : ""}
             onClick={() => onSelectChannel(id)}
           >
@@ -70,8 +73,9 @@ export default function FocusResult({
       <div className="result-content">
         <header className="result-heading">
           <div>
-            <span className="eyebrow">Resultado por venda</span>
-            <h2 id="result-title">{marketplace.name}</h2>
+            <h2 id="result-title" tabIndex={-1}>
+              {marketplace.name}
+            </h2>
           </div>
           <span
             className={`source-status ${marketplace.verified ? "verified" : "manual"}`}
@@ -120,6 +124,32 @@ export default function FocusResult({
           </div>
         )}
 
+        <dl
+          className={`result-ledger ${status}`}
+          aria-label="Resultado por venda"
+        >
+          <div className="ledger-profit">
+            <dt>Lucro líquido</dt>
+            <dd>{result.complete ? formatMoney(result.profit) : "—"}</dd>
+          </div>
+          <div className="ledger-payout">
+            <dt>Repasse estimado</dt>
+            <dd>{result.price > 0 ? formatMoney(result.payout) : "—"}</dd>
+          </div>
+          <div>
+            <dt>Margem</dt>
+            <dd>{result.complete ? formatPercent(result.margin) : "—"}</dd>
+          </div>
+          <div>
+            <dt>ROI</dt>
+            <dd>
+              {result.complete && result.roi != null
+                ? formatPercent(result.roi)
+                : "—"}
+            </dd>
+          </div>
+        </dl>
+
         {channelId === "mercadoLivre" && (
           <MercadoLivreQuickControls
             values={values}
@@ -151,36 +181,6 @@ export default function FocusResult({
             onChange={onChange}
           />
         )}
-
-        <div className={`hero-result ${status}`}>
-          <div className="profit-main">
-            <span>Lucro líquido</span>
-            <strong>
-              {result.complete ? formatMoney(result.profit) : "—"}
-            </strong>
-            <small>
-              {result.complete
-                ? result.profit >= 0
-                  ? "Sobra estimada por venda"
-                  : "Prejuízo estimado por venda"
-                : "Aguardando dados"}
-            </small>
-          </div>
-          <div className="metric-side">
-            <span>Margem</span>
-            <strong>
-              {result.complete ? formatPercent(result.margin) : "—"}
-            </strong>
-          </div>
-          <div className="metric-side">
-            <span>ROI</span>
-            <strong>
-              {result.complete && result.roi != null
-                ? formatPercent(result.roi)
-                : "—"}
-            </strong>
-          </div>
-        </div>
 
         {result.complete && (
           <div
@@ -225,10 +225,6 @@ export default function FocusResult({
         )}
 
         <div className="quick-metrics">
-          <div>
-            <span>Repasse estimado</span>
-            <strong>{formatMoney(result.payout)}</strong>
-          </div>
           <div>
             <span>Sem prejuízo</span>
             <strong>

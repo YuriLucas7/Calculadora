@@ -237,11 +237,9 @@ export default function App() {
       <div className="container-fluid app-container">
         <section className="page-intro">
           <div>
-            <span className="eyebrow">Calculadora multicanal</span>
-            <h1>Quanto sobra em cada venda?</h1>
+            <h1>Calculadora de preços</h1>
             <p>
-              Informe os dados principais. O resultado é atualizado
-              automaticamente.
+              Compare quanto você recebe e quanto sobra em cada marketplace.
             </p>
           </div>
           <div className="intro-actions">
@@ -253,6 +251,7 @@ export default function App() {
               <button
                 className={mode === "quick" ? "active" : ""}
                 type="button"
+                aria-pressed={mode === "quick"}
                 onClick={() => setMode("quick")}
               >
                 Rápido
@@ -260,6 +259,7 @@ export default function App() {
               <button
                 className={mode === "advanced" ? "active" : ""}
                 type="button"
+                aria-pressed={mode === "advanced"}
                 onClick={() => setMode("advanced")}
               >
                 Avançado

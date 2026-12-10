@@ -102,8 +102,7 @@ export default function HunterPage() {
       <div className="container-fluid app-container">
         <section className="hunter-hero">
           <div className="hunter-hero-copy">
-            <span className="eyebrow">Pesquisa de mercado</span>
-            <h1>Encontre o preço certo antes de anunciar.</h1>
+            <h1>Pesquisa de preços</h1>
             <p>
               Pesquise produtos semelhantes, compare a faixa de preços e envie
               um anúncio direto para a calculadora.
@@ -235,7 +234,6 @@ export default function HunterPage() {
           <>
             <section className="hunter-summary">
               <div className="hunter-summary-title">
-                <span className="eyebrow">Resultado da pesquisa</span>
                 <h2>{submittedQuery}</h2>
                 <p>{results.length} anúncios encontrados no Mercado Livre.</p>
               </div>

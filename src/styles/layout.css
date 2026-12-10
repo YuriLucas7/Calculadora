@@ -1,25 +1,20 @@
 .platform-shell {
+  --sidebar-width: 13rem;
   min-height: 100vh;
-  background: #f4f6fa;
+  background: var(--canvas);
 }
 
 .app-sidebar {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 1050;
-  width: 16.5rem;
+  width: var(--sidebar-width);
   display: flex;
   flex-direction: column;
   padding: 1.15rem 0.9rem;
-  color: #eef1f7;
-  background:
-    radial-gradient(
-      circle at 15% 5%,
-      rgba(139, 102, 243, 0.2),
-      transparent 30%
-    ),
-    #121722;
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  color: #e8f3ef;
+  background: #113632;
+  border-right: 1px solid #31544e;
 }
 
 .sidebar-brand {
@@ -41,7 +36,7 @@
 }
 
 .sidebar-brand small {
-  color: #8f9aae;
+  color: #afc9c1;
   font-size: 0.8rem;
 }
 
@@ -50,22 +45,13 @@
   gap: 0.45rem;
 }
 
-.sidebar-label {
-  padding: 0 0.7rem 0.35rem;
-  color: #707b90;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .sidebar-link {
   position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.72rem;
-  color: #aab3c4;
+  color: #c2d8d1;
   text-decoration: none;
   border: 1px solid transparent;
   border-radius: 0.9rem;
@@ -79,18 +65,8 @@
 
 .sidebar-link.active {
   color: #fff;
-  background: rgba(133, 96, 241, 0.16);
-  border-color: rgba(164, 134, 250, 0.2);
-}
-
-.sidebar-link.active::before {
-  content: "";
-  position: absolute;
-  left: -0.92rem;
-  width: 0.22rem;
-  height: 2rem;
-  background: #9a7bf5;
-  border-radius: 0 0.4rem 0.4rem 0;
+  background: #245049;
+  border-color: #497169;
 }
 
 .sidebar-link > span:last-child {
@@ -103,12 +79,12 @@
 }
 
 .sidebar-link small {
-  color: #79859a;
+  color: #b5ccc4;
   font-size: 0.78rem;
 }
 
 .sidebar-link.active small {
-  color: #aa9acb;
+  color: #cfe3dc;
 }
 
 .sidebar-icon {
@@ -123,8 +99,8 @@
 }
 
 .sidebar-link.active .sidebar-icon {
-  color: #b7a3f8;
-  background: rgba(142, 105, 246, 0.18);
+  color: #b6f2d7;
+  background: #38665d;
 }
 
 .sidebar-footer {
@@ -132,7 +108,7 @@
   gap: 0.65rem;
   margin-top: auto;
   padding: 0.8rem 0.35rem 0.2rem;
-  color: #778398;
+  color: #afc9c1;
 }
 
 .sidebar-footer > small {
@@ -146,7 +122,7 @@
   gap: 0.65rem;
   width: 100%;
   padding: 0.7rem 0.75rem;
-  color: #bcc4d3;
+  color: #d9e9e4;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 0.78rem;
@@ -160,7 +136,7 @@
 
 .platform-content {
   min-height: 100vh;
-  margin-left: 16.5rem;
+  margin-left: var(--sidebar-width);
 }
 
 .route-stage {
@@ -169,7 +145,7 @@
 
 .calculator-page {
   min-height: 100vh;
-  background: #f4f6fa;
+  background: var(--canvas);
 }
 
 .mobile-appbar,
@@ -179,19 +155,23 @@
 
 [data-bs-theme="dark"] .platform-shell,
 [data-bs-theme="dark"] .calculator-page {
-  background: #0f141c;
+  background: var(--canvas);
 }
 
 @media (max-width: 991.98px) {
   .app-sidebar {
     width: min(18rem, 86vw);
     transform: translateX(-102%);
-    transition: transform 0.22s ease;
+    visibility: hidden;
+    transition:
+      transform 0.22s ease,
+      visibility 0.22s;
     box-shadow: 1.5rem 0 3rem rgba(0, 0, 0, 0.25);
   }
 
   .app-sidebar.is-open {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .platform-content {
@@ -208,9 +188,8 @@
     align-items: center;
     gap: 0.65rem;
     padding: 0.45rem 0.9rem;
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(14px);
   }
 
   .mobile-appbar > strong {
@@ -235,7 +214,7 @@
     height: 2rem;
     display: grid;
     place-items: center;
-    color: #fff;
+    color: var(--on-primary);
     background: var(--primary);
     border-radius: 0.58rem 0.58rem 0.58rem 0.2rem;
     font-weight: 900;
@@ -251,7 +230,7 @@
   }
 
   [data-bs-theme="dark"] .mobile-appbar {
-    background: rgba(15, 20, 28, 0.92);
+    background: var(--surface);
   }
 }
 
@@ -271,5 +250,17 @@
 
   .intro-actions .btn {
     flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar {
+    transition: none;
+  }
+}
+
+@media print {
+  .platform-content {
+    margin-left: 0;
   }
 }
